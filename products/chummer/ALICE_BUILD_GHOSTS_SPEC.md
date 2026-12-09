@@ -26,3 +26,10 @@ player choices locked, preview a validated diff and explicitly enter Career.
 The existing blank-state Build help posture above does not establish that this
 native route is implemented. It must use the runner's
 [selected rulebooks](CHARACTER_RULEBOOK_SELECTION.md), not a global source default.
+
+Canonical rule-bound Rook contracts:
+
+- [Rook avatar gateway](ROOK_AVATAR_GATEWAY_SPEC.md)
+- [Rook tool instructions](assets/build-ghosts/rook-tough-tongue-tool-instructions-v1.txt)
+
+Rook's interactive avatar path requires a Chummer tool call for every factual rule or current-character claim. Tough Tongue receives only an opaque short-lived context reference; Core owns calculation traces and source anchors; and the strongest permitted avatar action is a revision- and digest-bound preview that can be applied only inside Chummer after explicit review.

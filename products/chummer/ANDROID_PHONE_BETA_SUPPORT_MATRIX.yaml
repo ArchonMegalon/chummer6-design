@@ -1,7 +1,7 @@
 {
   "schema": "chummer.android_phone_beta_support_matrix.v1",
   "owner": "chummer6-design",
-  "updated": "2026-09-20",
+  "updated": "2026-11-05",
   "status": "contract_defined_evidence_pending",
   "target": {
     "platform": "android",
@@ -87,7 +87,7 @@
       "currentEvidenceStatus": "pending",
       "tabletRequired": false,
       "rookRequired": false,
-      "completionRule": "Every declared phone wizard and every typed mutation exercised by those wizards is proven on the exact release candidate. Universal Full Editing and tablet remain separate, unclaimed surfaces.",
+      "completionRule": "Every approved phone wizard has all required inputs and typed mutations, proven by complete native routes and meaningful boundary cases on the candidate. Reuse applicable shared-Core/Windows rule evidence; exhaustive desktop-control/catalog parity is not required. Preserve advanced desktop character data through Android edits, save/reopen and sync. Desktop evidence cannot substitute for Android UI, lifecycle or lossless-roundtrip evidence.",
       "forbiddenClaims": [
         "Android parity complete",
         "tablet supported"
@@ -317,5 +317,18 @@
     "export_chum5_through_android_document_storage",
     "talkback_large_text_ime_system_back",
     "google_play_physical_arm64_install_and_update"
-  ]
+  ],
+  "platformOwnership": {
+    "authority": "user_scope_clarification_2026_11_05",
+    "design": "ANDROID_WIZARD_AND_DESKTOP_EDITING_BOUNDARY.md",
+    "sharedCore": "Complete edition-specific character and rule-environment authority; qualified rule evidence is reusable for matching inputs.",
+    "windows": "Comprehensive creation, advanced editing and amend authoring; Windows SR6 proceeds independently with native verification. No claim of current implementation or release completion.",
+    "android": "Preserve existing Creation; complete approved SR5 Before Run, Play, After Run/Career and applicable Downtime inputs and typed actions, full-data reading/preservation, required Windows amend sync, lifecycle and PDF sharing. New full Creation parity is outside this milestone.",
+    "advancedMobileFields": "May be view-only outside required wizard actions; retain stable IDs, extension data, history and rules through all mobile changes.",
+    "requiredWizardSteps": "No required step may be hidden, falsely completed, or delegated to Windows to finish a phone workflow.",
+    "androidExhaustiveDesktopParityRequired": false,
+    "androidWizardCompletenessRequired": true,
+    "androidLosslessDesktopRoundtripRequired": true,
+    "status": "design_requirement_not_implementation_evidence"
+  }
 }

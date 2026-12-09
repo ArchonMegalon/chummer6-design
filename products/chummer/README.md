@@ -11,6 +11,15 @@ The next additive proof is not "bigger platform" but small living-campaign loops
 
 Start with `START_HERE.md` if you are new.
 Use `GLOSSARY.md` when the repo-specific language gets dense.
+Use [Rule environment and amend system](RULE_ENVIRONMENT_AND_AMEND_SYSTEM.md) for Chummer5a-compatible custom-data import and the required per-character desktop/mobile rules-sync contract; its target design is separate from verified delivery status.
+
+Use [Smart builds and Finish Character](SMART_BUILD_AND_FINISH_CHARACTER.md) for
+role-aware optimization, Core-backed quality assessment, bounded OODA repair and
+the linked-account requirement for Finish with AI;
+this target contract does not imply the implementation is already delivered.
+Use [Android wizard and desktop editing boundary](ANDROID_WIZARD_AND_DESKTOP_EDITING_BOUNDARY.md)
+for the SR5 playtime milestone, preserved Creation, required Windows amend sync
+and independent Windows SR6 ownership.
 Use `journeys/README.md` when the question is "what does the user actually do end to end?"
 Use `GOLDEN_JOURNEY_RELEASE_GATES.yaml` when the question is "which journeys must every release wave prove?"
 Use `PRODUCT_SPINE.yaml` when the question is "which core loop, surface, truth domain, Horizon lane, or provider-adapter rule owns this?"
