@@ -50,6 +50,16 @@ Creation and the assistant. It is not a global application preference.
 
 ## Integration rules
 
+* [Smart builds and Finish Character](SMART_BUILD_AND_FINISH_CHARACTER.md) defines
+  role-aware candidate search, separate legality/completeness/effectiveness checks,
+  and bounded OODA repair. It extends this model; its target behavior is not a claim
+  that current Finish Character already meets those checks.
+* Any Build Lab entry into **Finish with AI** requires the same verified linked
+  account and current owner authorization as the native clients, enforced at UI
+  and service boundaries. Unlinked users get **Link account**; linking never starts
+  generation automatically. Local comparison and deterministic suggestions remain
+  available without an account. The existing AI release gate remains in force.
+
 * Build Lab consumes `Chummer.Engine.Contracts`; it does not become a second rules engine.
 * Build Lab outputs may seed a living dossier or campaign plan, but dossier identity and campaign continuity remain in `Chummer.Campaign.Contracts`.
 * Explain hooks must remain visible enough that "why this variant" can be audited without private operator folklore.

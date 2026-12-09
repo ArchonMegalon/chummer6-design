@@ -1,7 +1,7 @@
 # Android flagship application
 
 Status: canonical Android product contract
-Updated: 2026-10-17 — explicit journey completion and installation-local update highlights
+Updated: 2026-11-05 — playtime companion with required Windows amend synchronization
 
 ## Decision
 
@@ -16,9 +16,10 @@ actions, and dialogs into Android controls. The coordinator and page contracts
 also compile on plain `net10.0`, leaving a clean path to an iPhone shell without
 forcing Android and iOS to share web markup.
 
-The phone product is intentionally wizard-led. The SR5 Priority Create wizard
-and the declared SR5 Career, Before Run, Playtime, After Run, and Downtime
-wizards are the mutation surfaces. A readable post-creation Sheet and History
+The SR5 phone completion target is the playtime companion: the declared Career,
+Before Run, Playtime, After Run and applicable Downtime wizards, with complete
+Windows character/amend synchronization. Preserve the existing Priority Create
+wizard and drafts; new full Creation parity is outside this milestone. A readable post-creation Sheet and History
 support those flows, but a universal Full Editing screen and exhaustive legacy
 control parity are not prerequisites for this bounded phone increment. The
 broader explicitly requested Android parity goal remains separate and open until
@@ -26,6 +27,134 @@ its own exhaustive mutation and phone/tablet evidence requirements are met.
 For the bounded wizard increment, legacy editability inventories remain
 regression and discovery inputs; they do not replace its declared journey
 acceptance.
+
+The user's latest 2026-11-05 clarification assigns comprehensive creation,
+advanced editing and amend authoring to Windows and shared Core. Android consumes the same complete character and frozen
+rule environment, exposes every input needed by its approved wizards, and preserves
+advanced desktop data through mobile edits and sync. Details outside those flows
+may be read-only; a required wizard step cannot be deferred to Windows or hidden
+to make the workflow appear complete. Stage entry/editability, completion and
+whole-character finalization are distinct authoritative states.
+
+Follow [Android wizard and desktop editing boundary](ANDROID_WIZARD_AND_DESKTOP_EDITING_BOUNDARY.md).
+This is a product ownership contract, not evidence that either client is complete.
+
+## Approved delivery scope and completion criteria
+
+The first milestone is complete Android SR5 playtime wizards, native shareable
+character-sheet PDF and working Windows-client amend sync. This supersedes full
+SR5 authoring/catalog-parity wording. The later sequence remains SR5 Finish character
+with AI, then SR6, then the Linux client. The 2026-10-30 amendment permits AI
+implementation in parallel with the remaining SR5 work, with separate ownership
+and serialized heavy builds. Keep the AI new-request action hidden until its
+complete, legal, all-archetype results are verified and delivered. Once released,
+Finish with AI is available only with a verified linked account and current
+authorization for the character; enforce this in both UI and service entry points.
+SR6 includes its own rules/content, creation, Career/play, persistence,
+import/export, PDF sharing and applicable Origin integration. Shared Core owns
+edition-specific authority; an SR5 pack or calculation is never implicitly SR6.
+This amendment supersedes older SR6 deferrals. It preserves the wizard-led phone
+scope and does not add Full Editing, tablet parity or full Windows product
+completion to its release path. The requested Windows amend-sync workflow is
+nevertheless required for the SR5 companion milestone.
+
+Windows SR6 proceeds independently under its existing owner, including supported
+creation, Career/play, persistence/import/export and applicable rules/amend
+workflows with native Windows verification and edition isolation. Android's
+release order does not defer that work behind SR5 or AI Finish.
+
+The workspace `GOAL.md` and `.artifacts/career-sr6-pdf1805/SCOPE.md` record the
+delivery stages. Their existing `completion-checklist.json` records implementation
+and evidence separately. A design statement, source file, passing ordinary item,
+or published partial increment does not close an entire requirement family.
+Intermediate Play Internal releases continue with an honest supported scope;
+the overall goal stays open until the declared Android and Linux work is delivered.
+
+Completion is assessed against these requirements:
+
+- **Wizard completeness and shared rule coverage:** identify the inputs, typed
+  actions and unresolved cases needed by each approved wizard. Reuse applicable
+  Core/Windows rule verification for the same rules and source; do not require a
+  duplicate exhaustive Android catalog or desktop-control matrix. Android proves
+  its complete user routes and meaningful platform-specific boundaries. Include
+  installed-equipment maintenance/sale/upgrades,
+  lifestyle payments, magic and resonance progression (including submersion and
+  echoes), foci, spirits/sprites and martial progression where applicable. A
+  missing required wizard operation keeps that workflow open. Advanced editing
+  outside the wizard contract belongs to Windows, with lossless Android reading,
+  preservation and sync. Explain unavailable
+  actions in context, preserve imported unsupported data, and never substitute
+  defaults for unknown rules. Catalog visibility or syntax acceptance alone does
+  not prove a rule's mechanical effects.
+- **Windows amend sync and portable rules (required):** follow [Rule environment and amend system](RULE_ENVIRONMENT_AND_AMEND_SYSTEM.md).
+  Preserve supported Chummer5a XML and explicit compatibility diagnostics; sync
+  verified source bytes, settings, order and base-data identity with each linked
+  character. Import/restore and Android binding belong to the Android stages;
+  Windows owns comprehensive desktop capture/authoring; Android must consume and
+  preserve its synced environments. Demonstrate Windows amend attachment/change,
+  Android sync and the actual amended calculation, a phone wizard mutation,
+  save/reopen/restart/offline use and sync back with advanced data and original
+  amends intact. Check missing/interrupted rules, revision conflicts and another
+  character remaining pinned; standalone file import or a package label is not
+  this acceptance. The later Linux stage implements the same
+  contract and its own round trip. Bare
+  legacy character files cannot supply missing external custom-data files.
+- **Useful Finish Character results (later stage, not the SR5 playtime gate):** follow
+  [Smart builds and Finish Character](SMART_BUILD_AND_FINISH_CHARACTER.md).
+  Preserve the player's concept and locks; distinguish legal, complete and effective
+  results using Core authority. Resolve the reported mystic adept power-selection
+  gap and evaluate casting reliability against the chosen role. OODA repair must
+  use concrete findings, preserve the best valid draft and stop honestly when choices
+  or unsupported rules prevent a qualifying result. Source-only work does not prove
+  generated build quality, application, persistence or delivery.
+- **Data recovery:** preserve character identity, balances, history and bound
+  rules across application updates, import, backup/restore and interrupted writes.
+  Stage migration before adoption and preserve the last usable state on failure;
+  diagnose an unsupported newer format without rewriting it. After process death
+  or an uncertain commit, resolve the original operation before offering a retry,
+  including after subsequent saves. Never automatically replay AI or purchases.
+- **Account continuity and isolation:** Finish with AI requires a verified linked
+  account and current owner authorization, as specified in the
+  [linked-account contract](SMART_BUILD_AND_FINISH_CHARACTER.md#linked-account-requirement--2026-11-04).
+  Offer **Link account** directly at its blocker and return from the browser to
+  the same draft with its choices intact. Pending linking is not eligibility;
+  successful linking does not start AI. Recheck account and character context
+  after asynchronous work and before displaying or applying a proposal. Switching
+  accounts must reject stale responses and dispatches while retaining uncertain
+  operation records for authorized recovery without replay. Local character
+  ownership and private rule assets remain protected. Manual creation, local
+  suggestions, save and export do not require an account; expiry or offline
+  operation must not erase them.
+- **Cross-device consistency:** compare the same character revision and complete
+  rule-environment identity before comparing computed values, previews or PDFs.
+  Adopt character and rules atomically, retain a usable offline copy, and expose
+  conflict choices without silently merging incompatible environments. Verify a
+  second character remains on its pinned environment after an explicit update.
+  PDF sharing exports the selected snapshot; it does not publish private packs
+  or implicitly sync the character.
+- **Usable native routes:** verify the changed flows for readable layout, large
+  text, accessible controls, Back/cancel behavior and responsiveness. Save/reopen
+  and a real process restart must preserve affected durable actions. PDF checks
+  include actual rendered bytes, Unicode/long fields, a receiving app, cancel/retry
+  and timely cleanup of temporary shares while preserving valid grants.
+- **Delivery evidence:** distinguish source, focused managed tests, emulator,
+  physical device and actual Play readback. The final Android-stage claim needs
+  a physical ARM64 Play-installed check of its supported flows and update/data
+  preservation. This is not a new prerequisite for each intermediate Internal
+  upload. Reuse unchanged evidence only for the inputs and route it actually
+  covers; neither a build nor an upload proves installation or usable behavior.
+- **Linux completion:** locally package and verify installation/startup, updates
+  preserving existing characters, creation, Career/play, account return, native
+  file import/export and PDF output for the supported editions. Verify Android
+  round-trip rules and character consistency, including offline reopen/restart.
+  Linux follows completed Android delivery; Windows remains separately owned.
+
+Use the existing 62 ledger identities and focused tests for these criteria. Older
+full-family language is interpreted by the approved wizard/desktop boundary;
+scope changes are recorded separately from actual implementation and test status.
+Do not create a
+new exhaustive test framework or make unrelated audits a delivery prerequisite.
+An unresolved criterion stays explicit when a useful intermediate release ships.
 
 ## Phone-beta authority and claim tiers
 
@@ -210,12 +339,13 @@ capture of the phone stack does not count as tablet implementation or proof.
 
 ### Shared capability contract
 
-Both compositions expose every Chummer5-editable value through the same typed
-presenter operations. Neither composition may write raw character XML directly,
-silently omit a mutation family, or use browser/web content as a substitute for a
-native editor. Phone and tablet E2E matrices must edit the same capability
-inventory and prove navigation-away, reopen, save/reload, and process-restart
-persistence on API 36.
+The optional parity-complete tier requires both compositions to expose every
+Chummer5-editable value through the same typed presenter operations and to verify
+the same capability inventory. That exhaustive phone/tablet condition does not
+apply to the current wizard-led phone completion scope. In every tier, native
+routes use shared typed operations rather than raw character XML writes or web
+content substitutes, and verify navigation-away, reopen, save/reload and process
+restart for their declared durable mutations.
 
 Navigation labels are short and stable. Explanatory detail is progressively
 disclosed inside the selected workflow; landing screens prefer compact actions
@@ -333,8 +463,9 @@ exports.
 
 ## Platform adaptations
 
-The authoritative mapping is `ANDROID_WINDOWS_FEATURE_PARITY.yaml`. Adaptation
-is allowed; omission is not. In particular:
+The parity reference is `ANDROID_WINDOWS_FEATURE_PARITY.yaml`. For capabilities
+included in the declared phone scope, adapt desktop interactions to native
+Android behavior without dropping their required semantics. In particular:
 
 - `new_window`, `close_window`, and `close_all` map to document/task tabs.
 - `print_setup`, `print_character`, and `print_multiple` map to PDF preview plus
@@ -346,7 +477,11 @@ is allowed; omission is not. In particular:
 - public help, community, and account links use verified `https://chummer.run`
   app links with an external-browser fallback.
 
-## Current release and parity posture
+## Historical release and parity posture
+
+The preview.7 evidence below is historical. Current implementation and delivery
+status belongs to the workspace requirement ledger and exact candidate release
+record; it is not inferred from this design document.
 
 Read the current version from Android's maintained release authority and actual
 Play readback, not a version number copied into Design. Build, merge, signing,
@@ -387,6 +522,11 @@ against `ANDROID_PHONE_BETA_SUPPORT_MATRIX.yaml`; design status, a Play listing,
 or an x86_64 hosted journey is not physical ARM64 phone proof.
 
 ## Complete Creation, Career and Origin acceptance
+
+The current SR5 companion milestone follows the playtime boundary above. Retain
+these targets for the offered creation/Origin workflows and their later complete
+claims; new full Creation parity and AI Finish do not become SR5 playtime gates.
+Preserve existing Creation routes, drafts and safety through scoped changes.
 
 Keep these completion targets open until demonstrated on an identified current
 candidate. They do not require rerunning the full workflow for every unrelated

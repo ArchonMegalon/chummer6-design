@@ -21,6 +21,34 @@ The promise: **keep what I chose, propose the missing pieces, explain them, and
 finish only after I approve.** AI proposes and explains; Core evaluates and
 admits changes; the player decides.
 
+### Shared service and linked-account eligibility
+
+[Smart builds and Finish Character](SMART_BUILD_AND_FINISH_CHARACTER.md) adds the
+2026-11-17 shared-service requirement and 2026-11-04 linked-account requirement to
+this native interaction contract. Android and Windows use one hosted Finish
+service on chummer.run through the existing authorized 1min.ai route for every
+completion domain. The service plans, evaluates and repairs whole candidates;
+Core remains the authority for legal operations, coupled budgets and finalization
+against the exact frozen rules and applied amends. Clients collect choices,
+render progress/review and explicitly apply or reconcile the accepted operation.
+Provider credentials stay on the server; clients do not run separate finishers.
+
+Finish with AI requires a verified linked account and current character-owner
+authorization at both UI and service entry points. Offer Link account when
+unlinked; linking never starts generation. Preserve manual creation, local
+suggestions, save and file exchange without an account. Recheck context after
+asynchronous work and before display/apply; recover uncertain work under its
+original operation identity without replay. Existing AI opt-out, campaign
+authority, bounded queue and all-archetype/native release gates still apply.
+
+Before a final completion preview is saved or presented, collect an editable
+Quality-bundle decision with accept/edit/skip/cancel, preserving existing choices
+and separate negative-quality opt-in. The same hosted operation revalidates the
+complete intended selection and adjusts dependent allocations. A new paid
+generation needs an explicit decision; cancellation leaves the character intact.
+This supplements the optional decision cards below and preserves explicit Apply
+and the separate reviewed Career-entry action.
+
 ## Minimal native flow
 
 1. Offer `Finish my character` at every Creation stage. Capture an owner-bound,
