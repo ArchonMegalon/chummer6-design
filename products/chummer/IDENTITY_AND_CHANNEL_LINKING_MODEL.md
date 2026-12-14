@@ -34,36 +34,35 @@ Do not add a second "brain" or a separate channel-specific identity stack for th
 
 ## Account creation posture
 
-Recommended order:
-
-1. email or magic link
-2. Google
-3. Telegram identity link
-4. Facebook only if demand justifies it
-
-Current principle:
-
-* a user should not be forced through an oversized auth zoo up front
-* recovery should stay boring
-* onboarding friction should stay lower than the value of the surface being unlocked
+Offer email alongside Google in the existing Hub sign-in view. Show Discord
+and Facebook only when each provider is configured and enabled. A player can
+continue local play without signing in. Keep notification channels and
+installation linking separate from these sign-in choices.
 
 ## Verification rules
 
 ### Email
 
-* email signup requires verification
-* the default verification path is a link, not a manual code
-* unverified email is not strong recovery posture
+1. Request a one-time link. Keep the intended recipient and allowed return
+   destination on the server. Starting sign-in cannot edit an existing profile.
+2. Opening the link shows a confirmation page. The reader enters the receiving
+   address and explicitly confirms. Check recipient, expiry, purpose and prior
+   use before granting access. A mail scanner opening the URL cannot sign in.
+3. Return only to the destination on the ticket. An uncertain send or redemption
+   must be reconciled before another attempt. Keep the return destination out
+   of the delivery provider's message parameters.
 
-### Google
+Add recovery email from **Account** with a current authenticated session.
+Preserve that account throughout verification. If the address belongs to
+someone else, direct the user to the existing sign-in method. Never switch
+or join accounts merely because an address matches.
 
-* Google-backed sign-in may be treated as provider-backed auth proof
-* it is the preferred mainstream social bootstrap
+### Google, Discord and Facebook
 
-### Facebook
-
-* Facebook is allowed as an optional provider
-* it is not a first-wave requirement
+Use the verified provider and its stable subject together. Bind a browser
+return to its original sign-in attempt. Do not merge identities on matching
+email, username or display name. A cancelled flow leaves the current account
+and existing recovery options intact.
 
 ### Telegram identity
 
@@ -150,10 +149,11 @@ Hub does not spawn a second assistant brain for Telegram or GM companion feature
 
 * continue with email
 * continue with Google
+* continue with Discord or Facebook when enabled for that deployment
 * link Telegram later
 
 They must not imply:
 
-* that Facebook is first-wave unless canon changes
+* that an unavailable sign-in provider can be used or linked
 * that arbitrary user-provided bots already work
 * that a new AI control plane exists outside EA

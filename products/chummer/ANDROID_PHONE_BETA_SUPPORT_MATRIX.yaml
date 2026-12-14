@@ -1,7 +1,7 @@
 {
   "schema": "chummer.android_phone_beta_support_matrix.v1",
   "owner": "chummer6-design",
-  "updated": "2026-11-05",
+  "updated": "2026-12-14",
   "status": "contract_defined_evidence_pending",
   "target": {
     "platform": "android",
@@ -188,7 +188,7 @@
       "surface": "runner/actions",
       "betaPosture": "required",
       "visibility": "visible",
-      "acceptance": "The declared Career minimum uses typed choose, configure, quote, diff, confirm, receipt flows and never falls back to raw field editing."
+      "acceptance": "Every required wizard input is editable. Show a Core quote and diff, confirm once, and retain the saved result through a redraw or failed refresh. Raw field editing cannot complete this journey."
     },
     {
       "id": "runner_history",
@@ -216,7 +216,7 @@
       "surface": "runner/history_and_global_activity",
       "betaPosture": "required",
       "visibility": "visible",
-      "acceptance": "Global Activity and Runner/History link every committed, pending, unknown, or conflicted result to its typed receipt. Outcome lookup, idempotent retry, stale/conflict recovery, and at least one legal compensating correction survive process restart."
+      "acceptance": "Global Activity and Runner/History link every committed, pending, unknown, or conflicted result to its typed receipt. Check a lost reply after a later reward and two process restarts. Show the original local quote, preserve the current balance and verify one expense. Refuse imported receipts as local replay authority. Cover a proven unapplied action, an uncertain outcome and a compensating correction."
     },
     {
       "id": "local_first_persistence",
@@ -251,7 +251,7 @@
       "surface": "play",
       "betaPosture": "optional_feature_gated",
       "visibility": "hidden_until_proven",
-      "acceptance": "If visible, Play is a replayable event overlay with derived dice pools, Edge, initiative, damage, ammo, effects, sync state, and auditable history; an absolute local scratchpad does not qualify."
+      "acceptance": "If visible, Play retains events, derived pools, Edge, initiative, damage, ammo, effects, sync state and history. Check an injured runner after restart, Perception with no equipment favorite and one roll with animation on and off. Reopening an explanation cannot roll again."
     },
     {
       "id": "table_lifecycle",
@@ -265,7 +265,7 @@
       "surface": "runners_and_more/account",
       "betaPosture": "optional_feature_gated",
       "visibility": "visible_only_when_proven",
-      "acceptance": "If enabled, account linking, remote runner choice, explicit latest/compare/branch/stay-local conflict recovery, unlink, and deletion pass without making local work account-dependent."
+      "acceptance": "On browser return, update the visible account card without a tab change. Test adoption, remote choice, conflict resolution, unlink and deletion. Settling an earlier upload leaves newer edits ready for the next explicit sync. Local play remains available offline."
     },
     {
       "id": "advanced_editor",

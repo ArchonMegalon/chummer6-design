@@ -194,6 +194,29 @@ A linked copy may additionally:
 * receive account-aware update/channel guidance
 * receive follow-up surveys after fixes land
 
+## Return from the browser
+
+On Windows, use **Link installation** (`Installation verlinken`) for linking
+an unclaimed copy. Explain that this connects the installation to an account. Keep account
+management a separate action.
+
+On Android, refresh the visible **More** card on resume and activation,
+including when a full page redraw is deferred. Show loading, waiting for browser
+approval and linked as distinct states. Only the original approval process may
+commit a grant. A browser return requests a read of the current status. Once
+the grant arrives, remove the link action without requiring a tab change.
+Discard queued link taps, late results for another owner and stale controls.
+
+For a reviewed move from local storage to an account, keep the runner and
+book together. Stop before commit if the player leaves review. If the frozen
+rules cannot travel with the runner, leave it local and explain why. After a
+commit, refresh both rosters even if the player has navigated away. Never push
+the previous page back onto the screen or repeat the transfer to refresh it.
+
+Test a return to **More** with the grant arriving both before and after the
+browser closes, cancellation, an account change during approval and a second
+tap queued just before success.
+
 ## Roaming workspace rule
 
 Claiming an install may unlock roaming workspace restore, but restore follows typed scope rules rather than raw file sync.

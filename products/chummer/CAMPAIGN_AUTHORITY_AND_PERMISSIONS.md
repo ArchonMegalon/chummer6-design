@@ -71,6 +71,47 @@ Open-run and Community Hub authority stays narrower than campaign truth:
 * GOD observer or debrief assistance requires explicit consent policy for that run; no operator may silently turn it on after roster lock.
 * Reputation and seasonal-honor events must derive from typed source objects and visibility policy; Table Pulse or observer outputs may assist drafts but may not directly publish public scoring.
 
+## Runner settings for each invitation
+
+A GM with group management permission sets defaults under **Bring players in**.
+Creating a single-use link or a group link copies those defaults. The GM can edit
+that link before sharing it. New defaults leave existing links alone. Each link
+automatically carries the following settings into the join review.
+
+| Setting | What the player sees |
+|---|---|
+| Edition and metatype | SR5 or SR6. Leave metatype open, suggest one, or require one. A suggestion can be declined. |
+| Creation grants | Bonus Karma and nuyen, one extra quality, a restricted ware exception, starting gear and any other instructions. |
+| House rules | A written explanation and, optionally, one UTF-8 `amend_*.xml` file up to 64 KiB. Show its identity separately from the prose. |
+| Origin | A player-visible prompt for this runner. Keep GM secrets out of the invitation. |
+
+Use an opaque URL. Anyone signed in with an active link can see its instructions.
+Use a single-use link for an individual invitation. The player reviews the
+settings before joining. If the GM edits the link during review, show the new
+version and ask again. Record the accepted version with the player's runner
+ticket. Expiry, revocation or exhaustion closes future joins. An existing
+member keeps the copy they accepted.
+
+For example, the GM creates two links from the same SR5 defaults. One suggests
+an elf with a clinic debt. The other requires a human and grants starting gear.
+Editing the second link must leave the first player's ticket, choices and
+private story unchanged.
+
+### From the invitation to the runner
+
+Joining records the brief. The player must still review any proposed sheet
+changes. Core checks eligibility, budget and exceptions against the runner's
+edition and [rule environment](RULE_ENVIRONMENT_AND_AMEND_SYSTEM.md#character-bound-environment-and-sync-contract).
+Keep written instructions visible when they need adjudication. If an amendment
+cannot be resolved, explain the missing input and preserve the existing runner.
+A link grants no authority to activate an arbitrary rules file or to spend twice.
+
+A member can combine their background with the reviewed prompt, metatype and
+grants in a private [Origin preview](ORIGIN_BOOK_STUDIO.md#one-story-per-creation-method).
+Require explicit consent and check the current member, ticket, runner and dossier
+before showing the draft. Exclude the XML and private campaign notes. A GM's
+right to edit an invitation gives no access to the player's private draft.
+
 ## Truth owner
 
 * Campaign and roster truth: `chummer6-hub`

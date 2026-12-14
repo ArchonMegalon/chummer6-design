@@ -1,7 +1,7 @@
 # Android wizards and desktop editing boundary
 
 Status: accepted product ownership direction; target design, not implementation evidence.
-Updated: 2026-11-05 — latest user amendment: playtime companion and Windows amend sync
+Updated: 2026-12-14 — reviewed amendments, table actions and receipt recovery
 
 ## One character, complementary clients
 
@@ -173,6 +173,27 @@ boundaries, with explicit start after linking. Its new-request action remains hi
 until complete legal behavior for every offered archetype and native review/apply/save/
 reopen/restart/recovery are qualified. Release order remains SR5, complete AI Finish,
 SR6, then Linux; parallel AI implementation does not change that order.
+
+## One amended runner across devices
+
+1. On Windows, select a runner by stable workspace identity, including one
+   outside the five most recent. Show the full Rules Setup review before
+   **Amend**. Bind portable export and import to the same owner, workspace
+   and revision. If the account changes, discard the stale view and stop the
+   transfer. Report review only when the player actually saw it.
+2. On Android, link the installation, inspect the runner and verify the
+   amendment before adopting it. A conflict or missing source keeps the last
+   usable copy. Disconnect, inspect an affected pool or price and record one
+   [Play or Career action](ANDROID_APP_PRODUCT_SPEC.md#playing-an-sr5-runner).
+3. Reopen offline in a fresh process. Verify the values, their amended
+   explanation and the original receipt. Interrupt one upload response, edit
+   locally again and check the earlier result. The newer changes remain ready
+   for the next explicit sync.
+4. Reopen in Windows. Compare the amendment bytes and order, advanced fields,
+   current totals, expense count and history. Repeat with divergent edits on
+   both devices. Keep both versions available until the player reconciles
+   them. An imported receipt explains the history and cannot authorize a
+   local replay.
 
 ## Acceptance and evidence reuse
 

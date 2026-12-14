@@ -1,8 +1,8 @@
 # Rook Avatar Gateway
 
-Status: approved design; implementation deferred until the phone-first app goal is complete
-Updated: 2026-08-25
-Owner: Chummer Core + Hub; Tough Tongue is presentation only
+Status: approved design for typed answers. Live avatar access remains gated.
+Updated: 2026-12-14
+Owner: Chummer Core and Hub. Tough Tongue presents the answer.
 
 ## Product decision
 
@@ -181,9 +181,25 @@ Core resolves the active binding from an injected, subject-bound authority resol
 
 The current mechanical kernel is `IRulesetCapabilityHost.InvokeAsync` with `RulesetExecutionOptions(Explain: true)`, producing canonical output plus `RulesetExplainTrace`. A new Core-owned authority resolver must sit in front of that kernel and a new source resolver must convert rule evidence into page-backed `SourceAnchor` objects. Hub may project/localize those receipts but may not invent capability arguments, evidence or anchors.
 
-Current implementation truth is intentionally restrictive: baseline SR4/SR5/SR6 hosts expose only `derive.stat`, `derive.initiative` and `session.quick-actions`, their generic traces do not yet provide full rule references/source anchors, and no general source-anchor/local-route resolver exists. Therefore no broad natural-language rule-answer readiness may be claimed. Until a requested typed capability and its evidence path are implemented, the only correct result is `unresolved`/`unavailable`.
+Admit each typed question independently. SR5 initiative uses the exact runner,
+workspace revision, ruleset and source anchors. The SR6 quick-actions question
+uses its own action-economy evidence. Neither grants general access to a rule
+host. Keep an unrecognized intent, unsupported edition or missing evidence
+unresolved. Capability support and live avatar availability are separate.
 
-The first honest vertical slice is intentionally narrow: `rules.session.quick-actions` version `1` maps to SR6 `session.quick-actions` with invocation kind `script` and the existing SR6 action-economy anchors. SR4, SR5, derived-stat, initiative and every unanchored or unknown tuple remain unresolved until their own typed descriptor, executor and evidence path are implemented and tested. This narrow admission is a release-truth constraint, not permission to route arbitrary capability names through the host.
+### Answers that can be spoken
+
+Core snapshots the output, explanation, calculation steps, providers and
+source anchors before validating them. A later adapter mutation cannot change
+the checked value. Hub validates a detached answer before caching it. Only a
+resolved answer with current authority may make a character-specific claim.
+
+For `unresolved`, `forbidden`, `stale`, `conflict` and `unavailable`, Hub supplies
+localized status text and speech. Do not speak a calculated value, present a
+recommendation as applicable or retain character-changing actions. Allow only
+the recovery navigation defined for that status. Compute the digest over the
+answer actually presented. Apply the same rules on direct replies and cache
+hits. Changing the character, owner or sources invalidates the old answer.
 
 ## Build Ghost and Build Lab response
 

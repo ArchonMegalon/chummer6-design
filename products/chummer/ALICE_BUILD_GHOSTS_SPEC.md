@@ -18,6 +18,24 @@ Current posture:
 - GM allowances and requirements can seed ALICE guidance, including extra ware, extra availability, money, gear, qualities, required magical activity, illegal-addiction requirements, or minimum mental-attribute constraints
 - ALICE must not silently apply mechanics, invent legality, or treat narrative output as deterministic character truth
 
+## Reviewed GM requirements
+
+ALICE keeps preset IDs and the player's original GM text as separate inputs.
+Compute preset effects directly from the selected IDs. A minimum Intelligence
+requirement grants no money. An addiction requirement grants no ware exception.
+Free text can add context without selecting another checkbox.
+
+On **Open Origin Dossier**, recheck the account, workspace, revision and reviewed
+answers. Any change requires a fresh review. Carry all selected IDs and the
+verbatim text into the wizard, including the displayed choices and summary.
+Preserve an explicit empty selection. A runner or account change clears any
+previous answers and invalidates outstanding callbacks.
+
+Check the full journey with at least two presets, required gear and a custom
+line containing punctuation and Unicode. Follow the [Origin file contract](ORIGIN_BOOK_STUDIO.md#one-story-per-creation-method)
+through approval and reopening. The runner's actual budgets and inventory
+change only through a separately confirmed Core operation.
+
 ## Native completion is a separate acceptance claim
 
 [Finish my character](FINISH_MY_CHARACTER_ASSISTANT.md) defines the planned

@@ -20,6 +20,12 @@ this target contract does not imply the implementation is already delivered.
 Use [Android wizard and desktop editing boundary](ANDROID_WIZARD_AND_DESKTOP_EDITING_BOUNDARY.md)
 for the SR5 playtime milestone, preserved Creation, required Windows amend sync
 and independent Windows SR6 ownership.
+For a group invitation, follow [the GM's settings for each link](CAMPAIGN_AUTHORITY_AND_PERMISSIONS.md#runner-settings-for-each-invitation)
+through [ALICE review](ALICE_BUILD_GHOSTS_SPEC.md#reviewed-gm-requirements)
+and [Origin authorship](ORIGIN_BOOK_STUDIO.md#one-story-per-creation-method).
+For play and recovery, use [the phone workflows](ANDROID_APP_PRODUCT_SPEC.md#playing-an-sr5-runner)
+and [the rules for checking a saved change](ANDROID_APP_PRODUCT_SPEC.md#checking-a-saved-change).
+
 Use `journeys/README.md` when the question is "what does the user actually do end to end?"
 Use `GOLDEN_JOURNEY_RELEASE_GATES.yaml` when the question is "which journeys must every release wave prove?"
 Use `PRODUCT_SPINE.yaml` when the question is "which core loop, surface, truth domain, Horizon lane, or provider-adapter rule owns this?"
