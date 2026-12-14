@@ -1,7 +1,7 @@
 # Android flagship application
 
 Status: canonical Android product contract
-Updated: 2026-11-05 — playtime companion with required Windows amend synchronization
+Updated: 2026-12-14 — SR5 table actions, Career recovery and linked runners
 
 ## Decision
 
@@ -28,7 +28,7 @@ For the bounded wizard increment, legacy editability inventories remain
 regression and discovery inputs; they do not replace its declared journey
 acceptance.
 
-The user's latest 2026-11-05 clarification assigns comprehensive creation,
+The 2026-11-05 clarification assigns comprehensive creation,
 advanced editing and amend authoring to Windows and shared Core. Android consumes the same complete character and frozen
 rule environment, exposes every input needed by its approved wizards, and preserves
 advanced desktop data through mobile edits and sync. Details outside those flows
@@ -406,6 +406,99 @@ defaults to the first visible row, accepts ambiguous display text, or bypasses a
 disabled prerequisite. Unsupported families fail closed and remain absent from
 generic catalogs, deep links, search, and suggestions.
 
+### Editing a creation draft
+
+A slider shows a proposed allocation until Core confirms it. Display saving
+progress and enable continuation only after the current edit has a verified
+result. A stale revision or mismatched preview stops autosave and offers a
+visible route to reopen the same runner. Preserve the previous committed
+draft. Leaving the page must never submit a refused or uncertain edit again.
+After a runner or account change, discard old callbacks and start a fresh read.
+
+## Playing an SR5 runner
+
+Show the selected runner's saved Physical and Stun tracks as soon as the
+local read completes. Opening Play with no equipment favorite must still
+allow Perception. Load the equipment needed for a chosen action on demand.
+When the player opens all actions, disable competing taps, show progress
+where they tapped and show elapsed time after five seconds. A failed injury
+read offers **Reload**. Finish or cancel the pending read before recovery,
+then recheck the account, runner and active page.
+
+| Player action | Required behavior |
+|---|---|
+| Before Run | Show retained equipment, contacts and applicable rigging setup. Explain a blocked RCC choice and return to the original gear review. |
+| Roll dice | Offer a quick roll and pinned table actions. Explain the current Core pool, source, applicable specialization, wounds and amendments. If the pool cannot be established, explain why. |
+| Record damage | Freeze the track and box count under review. Show the previous and proposed totals, lock the controls during save and keep progress visible across redraws. Match the result to the saved revision and receipt. |
+| After Run | Review Karma, nuyen, reputation, contacts and corrections. Acknowledging a damage correction returns to the saved picker. Keep known results visible if refreshing the sheet fails. |
+| Career and Downtime | Review the cost, affected items, prerequisites and resulting values before confirming advancement, training, treatment, lifestyle payments or calendar changes. Restore pending work after a restart. |
+
+Generate the dice once. Optional animation displays those faces and respects
+reduced motion. For SR5 a glitch requires more than half the dice to show one.
+A critical glitch also requires zero hits. Showing the pool, rolling or
+reopening the explanation cannot spend resources, perform a character action
+or silently roll again. Recalculate from current sources after a runner,
+equipment, condition or rules change.
+
+Keep wounds and temporary modifiers distinct. Show only effects admitted by
+the runner's retained rules and applicable campaign ruling. Preserve the
+underlying tracks when a modifier changes. Keep an existing session readable
+after a wording change by validating the original journal and recognizing
+only known compatible representations. A changed rule source or invalid
+digest still requires resolution.
+
+### Career reviews with dependent choices
+
+* A modular limb review identifies the connector, selected module and displaced
+  equipment. Cancelling returns to the choice. Show the Core price, Essence
+  effect and applicable Adapsin treatment for a cyberware purchase.
+* For drone autosofts, spirits and sprites, name the affected entry, show the
+  applicable inputs and keep the result visible while refreshing. Distinguish
+  spirit binding from sprite registration.
+* For initiation, show retained Arts and grade effects and let the player
+  remove an unavailable discount before review. Resolve amended rules again
+  when committing. Keep training and purchases distinct for active skills,
+  skill groups, Knowledge and Language.
+* Clear the previous runner's values, controls and preview immediately on an
+  owner or runner change. Retain the original owner's pending operation for
+  authorized lookup. A late callback cannot populate the new runner's page.
+
+## Checking a saved change
+
+**Check saved result** looks up the original operation without performing
+it again. Explain this beside the action. Identify the runner and the change
+under inspection. Use the original local operation ID, owner, workspace,
+reviewed revision, command and source identity. Reauthorize the lookup in
+the current session.
+
+| What the app establishes | What the player can do |
+|---|---|
+| Saved, including a lost reply | Inspect the original receipt and the current runner. Refresh the view without buying, advancing or applying damage again. |
+| Proven unapplied | Show that nothing changed. Close the intent using the supported recovery action and offer a fresh review. |
+| Outcome still uncertain | Preserve the pending record across restarts. Explain what is being checked and offer read-only recovery. Keep conflicting actions unavailable. |
+| Imported history, changed identity or conflicting evidence | Preserve the history and explain why it cannot confirm a local operation. Keep its operation key reserved. |
+
+**Example.** A runner spends 6 Karma from a balance of 20. The reply is lost.
+A later reward adds 4. Checking the earlier purchase shows the original
+20 → 14 quote and today's balance of 18. Core must match the exact skill
+advancement, retained rules and expense. Reject an inconsistent balance on
+the immediate successor. A later unrelated save cannot create a second
+expense, roll back a reward or erase a valid local receipt.
+
+Apply the same distinction to a saved calendar week, a completed training
+plan and a damage correction. Check recovery after process death, after
+another save and after a second restart. Empty history lookups must leave
+capacity available for the next real operation.
+
+### Edition boundary
+
+SR6 Career uses Core's natural limit and applicable limit modifiers for
+permanent advancement. Show the quote, maximum and Karma change. Allow
+cancellation and recover an uncertain confirmation by the original ID.
+Keep augmentation contributions separate. SR6 Life Path chapters follow
+[the integrated book route](ORIGIN_BOOK_STUDIO.md#one-story-per-creation-method).
+These paths use SR6 data and do not inherit SR5 roll or advancement rules.
+
 ## Activity, receipts, and corrections
 
 Runner/History is the runner-scoped activity source of truth. A global Activity
@@ -460,6 +553,16 @@ server response; the UI does not pretend they work offline. A remote runner is
 imported only after the user chooses it. Secrets use Android Keystore-backed
 secure storage. Backups exclude grants, tokens, diagnostics, and transient
 exports.
+
+### Returning from linking and syncing
+
+Follow [Return from the browser](ACCOUNT_AWARE_INSTALL_AND_SUPPORT_LINKING.md#return-from-the-browser)
+on the visible account card. Keep an offline runner playable during a failed
+transfer. If a previous upload is confirmed after more local edits, settle
+only that upload using its exact receipt, local identity, remote revision and
+server token. Tell the player the newer work is still on this device. The
+next explicit **Sync** sends those changes. An uncertain reply never triggers
+a second upload on its own.
 
 ## Platform adaptations
 
@@ -536,9 +639,10 @@ Internal change; each increment retains the risk-based local delivery policy.
    runner identity, exact values, budgets and grants, and one durable
    finalization. Cover manual and assistant completion. Minimal Priority success
    is not proof of all methods or all Career action families.
-2. Confirmations lead to the next valid wizard step. Failures offer a working
-   same-page retry without losing edits. Long work exposes its actual phase and
-   progress; an ETA uses measured work, never an invented countdown.
+2. Confirmations lead to the next valid wizard step. Recoverable read failures offer a
+   same-page reload. Check uncertain writes before offering another
+   action. Show the current phase of long operations. Estimate the time left
+   only when the app has measurements for that work.
 3. Measure a representative retained runner on a physical ARM64 Release build:
    cold launch to usable restoration, entry/re-entry, finalization to usable
    Career, and Origin read. Separate authentication/storage, provider and local

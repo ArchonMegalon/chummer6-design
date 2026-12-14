@@ -62,6 +62,21 @@ ProductLift public posts / votes / comments
 
 Every route must retain a first-party fallback path. ProductLift outage or misconfiguration must degrade to Chummer-owned help, status, and release surfaces rather than hiding the path. The visual language should stay compact and dark enough to feel like `chummer.run`, not an embedded vendor board.
 
+## Participation inside Hub
+
+Keep the existing Hub navigation, typography, spacing, colors and controls
+throughout **Suggest**, **Vote**, **Follow** and **See what changed**. Let a
+player find a similar request before opening a new one. Show the next useful
+action and the public reason when the status changes. Keep account help and
+private defect reports on the support path.
+
+ProductLift remains the public feedback adapter. ICanpreneur can support
+optional research on a specific product question through an invitation to
+participate. The research step requires a separate opt-in. Keep runner
+details, campaign content and support records out of the survey. A response
+informs a decision without creating a public post, vote or release promise.
+Keep the on-site feedback path usable when either service is unavailable.
+
 ## Status mapping
 
 ProductLift statuses are public approximations. Internal truth remains in `chummer6-design`, milestone registries, release registries, Hub support/case state, Fleet pulse packets, and closeout packets.

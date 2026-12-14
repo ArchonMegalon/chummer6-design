@@ -62,6 +62,44 @@ The GM approves anything that affects campaign canon.
 
 Do not ship this as one button that sends a giant prompt to a model and accepts whatever comes back. Long-form runner fiction still needs explicit memory, source packets, continuity checks, chapter review, and packet-to-export validation before anything becomes player or campaign canon.
 
+## One story per creation method
+
+| Runner | Where the player writes |
+|---|---|
+| SR5 Life Modules | Continue the book in the Life Modules wizard. Retain the same runner, book and chapter history through each decision. |
+| SR6 Life Path | Review, save and reopen the player's chapters inside Life Path. Check the original owner, workspace, revision and chapter at confirmation. Missing module content must be identified before the affected step. |
+| Other supported creation methods | Offer the standalone Origin Dossier from the current runner, with the reviewed ALICE inputs where available. |
+
+On Windows, including Classic, and on Android phones and tablets, disable the
+standalone **Origin Dossier** action for the first two methods. Tell the player
+where to continue. Recheck the method and runner on delayed navigation and
+before committing an open editor. Preserve access to existing approved books.
+Saving the player's own chapter never starts a paid generation.
+
+### Keep the approved inputs intact
+
+The [group invitation](CAMPAIGN_AUTHORITY_AND_PERMISSIONS.md#runner-settings-for-each-invitation)
+can supply a private starting brief. Show what the player is allowing into
+their preview. Keep the GM's prompts and the player's own background distinct.
+Opening or copying this preview grants no permission to send it to a provider.
+
+For an approved ALICE project, persist the exact `GmConstraintIds` and
+`GmRequirementsVerbatim` in the embedded packet in **both** `origin-canon.json`
+and `origin-book-project.json`. Read the saved files back and compare the IDs
+and original text with the reviewed inputs. Keep `gmAllowanceNotes` for display.
+Never infer missing IDs from a translated summary or expand provider requests
+just because these fields are stored locally.
+
+### Group chronicles
+
+Explain **New chronicle** beside the action in the existing Hub layout.
+A GM can turn session notes into a recap, season chronicle or world guide.
+Show who can read the finished copy before the GM shares it. Keep private
+notes in GM-only work and check player-facing text for spoilers. Creating
+a draft, approving external processing and making a finished copy available
+to the group are separate decisions. Keep provider names, credits and
+operator instructions out of the player guidance.
+
 ## Current Android delivery priority
 
 User decision, 2026-09-21: finish SR5 Life Modules **including the book** before
