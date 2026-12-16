@@ -100,12 +100,17 @@ a draft, approving external processing and making a finished copy available
 to the group are separate decisions. Keep provider names, credits and
 operator instructions out of the player guidance.
 
-## Current Android delivery priority
+## SR5 Life Modules and the Origin book
 
-User decision, 2026-09-21: finish SR5 Life Modules **including the book** before
-starting Windows. Origin is part of this build method, not a second New Runner
-entry or a starter-screen action. Full Editing, tablets, Rook and optional media
-rewards are not prerequisites.
+The [Android and Windows scope](ANDROID_WIZARD_AND_DESKTOP_EDITING_BOUNDARY.md#one-character-complementary-clients)
+supersedes the delivery order set on 21 September 2026. Windows SR6 proceeds
+in parallel with Android SR5. The Android companion still needs to sync
+characters amended on Windows.
+
+SR5 Life Modules includes the Origin book within the creation wizard. Players
+enter it through Life Modules. Keep it off the starter screen and out of the
+list of separate New Runner actions. Full Editing, tablet parity, Rook and
+optional media rewards remain outside the prerequisites for this flow.
 
 The playable loop is: read to the decision → inspect Core's legal choices and
 costs → explicitly choose → persist the rule decision once → append the next
