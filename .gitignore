@@ -41,3 +41,7 @@ git/
 !/.codex-studio/published/
 !/.codex-studio/published/QUEUE.generated.yaml
 !/.codex-studio/published/WORKPACKAGES.generated.yaml
+
+# Local automation scratch files at repository root
+/review_log.txt
+/required_implementation_file
