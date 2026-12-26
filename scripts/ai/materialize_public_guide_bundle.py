@@ -45,6 +45,17 @@ MEDIA_WORKER_PATH = ROOT / "scripts" / "chummer6_guide_media_worker.py"
 
 _MEDIA_WORKER = None
 _IMAGE_CURATION = None
+REVIEW_REQUIRED_README_STATUS = (
+    "The release is under review. See the download information "
+    "for separately listed previews and their limitations."
+)
+REVIEW_SNAPSHOT_NOTICE = (
+    "> This guide describes a reviewed snapshot. For separately listed previews and their checksums, "
+    "use [official downloads](https://chummer.run/downloads). Always match the checksum to the exact build."
+)
+REVIEW_SNAPSHOT_PAGES = (
+    "DOWNLOAD.md", "STATUS.md", "NOW/current-status.md", "HELP.md", "FROM_CHUMMER5A_TO_CHUMMER6.md",
+)
 PUBLIC_PHASE_LABELS = {
     "public-fit polish": "Usable preview",
 }
@@ -1447,6 +1458,7 @@ def _release_posture_is_gold_supported(release_truth_packet: dict[str, object]) 
     return (
         str(release_truth_packet.get("authority_binding_status") or "").strip() == "bound"
         and str(release_truth_packet.get("release_posture") or "").strip() == "stable_ready"
+        and not _release_review_required(release_truth_packet)
     )
 
 
@@ -1581,7 +1593,7 @@ def _review_shelf_truth_line(
             f"{_english_join(platforms)} artifact metadata is listed for review; "
             "download handoff is withheld."
         )
-    return "No public desktop download is listed while release review is open."
+    return "No public desktop download is listed in this reviewed snapshot."
 
 
 def _resolved_shelf_truth_line(
@@ -1604,6 +1616,8 @@ def _readme_release_status_line(
 ) -> str:
     """Project one entry-page status through the existing authority review gate."""
     if _release_review_required(release_truth_packet):
+        if not _release_authority_is_unbound_review(release_truth_packet):
+            return REVIEW_REQUIRED_README_STATUS
         return "Public downloads are on hold while release review is open."
     decision_status = str(
         release_truth_packet.get("release_decision_status") or release_truth_packet.get("release_posture") or ""
@@ -1638,10 +1652,15 @@ def _resolved_architecture_scope_line(
 def _release_review_banner(release_truth_packet: dict[str, object]) -> str:
     if not _release_review_required(release_truth_packet):
         return ""
-    return str(release_truth_packet.get("review_required_banner") or "").strip() or (
+    banner = str(release_truth_packet.get("review_required_banner") or "").strip() or (
         "Release review required. Public availability claims remain paused until one immutable "
         "snapshot converges."
     )
+    return f"Reviewed snapshot: {banner}"
+
+
+def _review_snapshot_notice_rows(release_truth_packet: dict[str, object]) -> list[str]:
+    return [REVIEW_SNAPSHOT_NOTICE, ""] if _release_review_required(release_truth_packet) else []
 
 
 def _release_phase_label(
@@ -1875,11 +1894,11 @@ def _public_install_section(
     rendered["heading"] = "Download and install status"
     if _release_review_required(release_truth_packet or {}):
         rendered["body"] = (
-            "Release review is required. Artifact metadata may remain inspectable, but this guide does not claim that an installer or package is currently available."
+            "Release review is required for this guide's snapshot. Its artifact metadata does not authorize an installer handoff."
         )
         rendered["bullets"] = [
-            "Check Download for the current review posture; listed routes may stay withheld until authority and public delivery converge.",
-            "Keep an existing working install while the immutable Registry authority and public routes converge.",
+            "See the download guide for the status of the reviewed packages.",
+            "Keep your working installation until you have verified a replacement.",
             "Contact support if you need help with a package you already have.",
         ]
         return rendered
@@ -1942,10 +1961,41 @@ def _assert_public_bundle_language(
     for path in sorted(out_dir.rglob("*.md")):
         body = path.read_text(encoding="utf-8")
         lowered = body.lower()
+        relative_path = path.relative_to(out_dir).as_posix()
         for phrase in PUBLIC_COPY_BANNED_PHRASES:
             if phrase in lowered:
                 errors.append(f"{path.relative_to(out_dir)}: banned public copy phrase {phrase!r}")
         if release_truth_packet and _release_review_required(release_truth_packet):
+            if relative_path in REVIEW_SNAPSHOT_PAGES:
+                first_section = body.find("\n## ")
+                if body.count(REVIEW_SNAPSHOT_NOTICE) != 1 or REVIEW_SNAPSHOT_NOTICE not in body.splitlines() or (
+                    first_section >= 0 and body.find(REVIEW_SNAPSHOT_NOTICE) > first_section
+                ):
+                    errors.append(f"{relative_path}: review snapshot notice must appear once before the first section")
+            if relative_path == "README.md" and not _release_authority_is_unbound_review(release_truth_packet):
+                if body.count(REVIEW_REQUIRED_README_STATUS) != 1 or REVIEW_REQUIRED_README_STATUS not in body.splitlines():
+                    errors.append(f"{relative_path}: bound review status must appear exactly once")
+            if relative_path in (*REVIEW_SNAPSHOT_PAGES, "README.md"):
+                stale_claims = (
+                    "No public downloads are posted right now.",
+                    "No public desktop download is listed while release review is open.",
+                    "There is no public Windows download today.",
+                    "There is no public Linux download today.",
+                    "There is no public macOS download today.",
+                    "Review route (currently withheld)",
+                    "## Today",
+                    "- Today:",
+                )
+                if not _release_authority_is_unbound_review(release_truth_packet):
+                    stale_claims += ("Public downloads are on hold while release review is open.",)
+                for phrase in stale_claims:
+                    if phrase.lower() in lowered:
+                        errors.append(f"{relative_path}: review snapshot copy contains a stale current claim {phrase!r}")
+                for target in re.findall(r"\]\(([^)]+)\)", body):
+                    if re.search(r"(?:https?://chummer\.run)?/downloads/(?:install|files|g)/", target, re.IGNORECASE) or re.search(
+                        r"\.(?:exe|msi|msix|msixbundle|appx|appxbundle|dmg|pkg)(?:[?#]|$)", target, re.IGNORECASE,
+                    ):
+                        errors.append(f"{relative_path}: review snapshot copy links directly to an artifact handoff")
             for phrase in review_forbidden:
                 if phrase in body:
                     errors.append(
@@ -2216,6 +2266,8 @@ def _generate_from_chummer5a_to_chummer6(
     wait_platform_line = (
         f"If you rely on {_english_join(missing_platforms)} as your main platform, wait before switching full time."
         if missing_platforms
+        else "Check the limitations of separately listed previews before switching."
+        if review_required
         else "Public downloads are already visible on every promised desktop platform."
     )
 
@@ -2223,6 +2275,7 @@ def _generate_from_chummer5a_to_chummer6(
         _front_matter("From Chummer5a to Chummer6", "products/chummer/PRIMARY_ROUTE_REGISTRY.yaml"),
         "# From Chummer5a to Chummer6",
         "",
+        *_review_snapshot_notice_rows(release_truth_packet),
         "This page is for Chummer5a users who want the blunt answer: what still feels familiar, what gets better, and whether now is the right time to switch.",
         "",
     ]
@@ -2253,7 +2306,7 @@ def _generate_from_chummer5a_to_chummer6(
         "| Come back after a bad install, lost device, or broken update | Recovery, download, and help are treated as product work instead of an afterthought. |",
         "| Check whether the current release fits your platform | The status page, download shelf, and help page are meant to answer that directly. |",
         "",
-        "## Current release boundary" if gold_supported else "## What is still rough",
+        "## Reviewed snapshot boundary" if review_required else "## Current release boundary" if gold_supported else "## What is still rough",
         "",
         f"- {packet_shelf_truth or _public_shelf_truth_line(release_payload.get('status'), artifacts)}",
         f"- {rules_gap_line}",
@@ -2262,28 +2315,28 @@ def _generate_from_chummer5a_to_chummer6(
         (
             "- The current promoted shelf is supported for its stated scope; platforms outside that shelf need separate proof before promotion."
             if gold_supported
-            else "- No release shelf is claimed until immutable authority and public-route convergence are complete."
+            else "- This reviewed snapshot does not authorize a release handoff."
             if review_required
             else "- Treat the current shelf as a serious preview, not a fully settled every-platform replacement yet."
         ),
         "",
-        "## Should you switch today?",
+        "## Should you switch based on this snapshot?" if review_required else "## Should you switch today?",
         "",
         f"- {switch_now_line}",
         "",
-        "### If your platform is on the current download shelf",
+        "### If your platform is in this reviewed snapshot" if review_required else "### If your platform is on the current download shelf",
         "",
         (
             "- The promoted Avalonia installer is a supported release path."
             if gold_supported
-            else "- Artifact metadata is visible, but no desktop download handoff is approved in this guide yet."
+            else "- Artifact metadata is visible, but no desktop download handoff is approved by this snapshot."
             if review_required
             else "- It is worth a serious look."
         ),
         "",
-        "### If your platform is outside the current download shelf",
+        "### If your platform is outside this reviewed snapshot" if review_required else "### If your platform is outside the current download shelf",
         "",
-        "- Keep your current setup until that platform has its own promoted installer and runtime proof.",
+        "- Assess separately listed previews and their limitations before changing a working setup." if review_required else "- Keep your current setup until that platform has its own promoted installer and runtime proof.",
         "",
         "### If you need a settled replacement this week",
         "",
@@ -2323,6 +2376,7 @@ def _generate_status(
     help_page = trust_pages.get("help", {})
     artifacts = _release_truth_artifacts(release_payload, release_truth_packet)
     unbound_review = _release_authority_is_unbound_review(release_truth_packet)
+    review_required = _release_review_required(release_truth_packet)
     version = "" if unbound_review else _public_build_label(str(release_payload.get("version") or "").strip())
     published_at = "" if unbound_review else _format_public_datetime(str(release_payload.get("publishedAt") or "").strip())
     fallback_status = "review_required" if unbound_review else "unpublished"
@@ -2372,7 +2426,8 @@ def _generate_status(
         _front_matter("Status", "products/chummer/PROGRESS_REPORT.generated.json"),
         "# Status",
         "",
-        "This is the blunt answer on what you can use today.",
+        *_review_snapshot_notice_rows(release_truth_packet),
+        "This page describes the guide's reviewed release snapshot." if review_required else "This is the blunt answer on what you can use today.",
         "",
     ]
     review_banner = _release_review_banner(release_truth_packet)
@@ -2381,9 +2436,9 @@ def _generate_status(
     overall = progress.get("overall_progress_percent")
     phase = _release_phase_label(release_truth_packet, progress, "Current release status")
     if overall is not None or phase:
-        rows.extend(["## Current picture", ""])
+        rows.extend(["## Reviewed candidate snapshot" if review_required else "## Current picture", ""])
         if phase:
-            rows.append(f"- Today: {phase}.")
+            rows.append(f"- {'Snapshot state' if review_required else 'Today'}: {phase}.")
         if version:
             rows.append(f"- Build label: `{version}`.")
         if published_line:
@@ -2398,7 +2453,7 @@ def _generate_status(
             if missing_installer_lane_line:
                 rows.append(f"- {missing_installer_lane_line}")
             else:
-                rows.append(f"- Still missing from the public download page: {_english_join(missing_platforms)}.")
+                rows.append(f"- {'Not included in this reviewed snapshot' if review_required else 'Still missing from the public download page'}: {_english_join(missing_platforms)}.")
         if release_verification:
             rows.append(f"- Recent checks: {release_verification}")
         if known_issues:
@@ -2456,9 +2511,10 @@ def _generate_now_pages(
     current_rows = [
         "# Current status",
         "",
-        "This is the short current-state page for release crawlers and readers who want the answer without touring the full guide.",
+        *_review_snapshot_notice_rows(release_truth_packet),
+        "This page summarizes the guide's reviewed release snapshot." if review_required else "This is the short current-state page for release crawlers and readers who want the answer without touring the full guide.",
         "",
-        "## Today",
+        "## Reviewed candidate snapshot" if review_required else "## Today",
         "",
         f"- Product state: {phase}.",
     ]
@@ -2466,7 +2522,7 @@ def _generate_now_pages(
     current_rows.append(f"- {shelf_truth}")
     review_banner = _release_review_banner(release_truth_packet)
     if review_banner:
-        current_rows[4:4] = [review_banner, ""]
+        current_rows[6:6] = [review_banner, ""]
     if version:
         current_rows.append(f"- Build label: `{version}`.")
     if published_line:
@@ -2479,7 +2535,7 @@ def _generate_now_pages(
         if missing_installer_lane_line:
             current_rows.append(f"- {missing_installer_lane_line}")
         elif not architecture_scope_line:
-            current_rows.append(f"- Still missing from the public download page: {_english_join(missing_platforms)}.")
+            current_rows.append(f"- {'Not included in this reviewed snapshot' if review_required else 'Still missing from the public download page'}: {_english_join(missing_platforms)}.")
     if recent_checks:
         current_rows.append(f"- Recent checks: {recent_checks}")
     if known_issues:
@@ -2540,12 +2596,13 @@ def _generate_help(
         _front_matter("Help", "products/chummer/PUBLIC_HELP_COPY.md"),
         "# Help",
         "",
+        *_review_snapshot_notice_rows(release_truth_packet),
         "If you just need the right file, go to [Download](DOWNLOAD.md). If something broke, start here instead of guessing.",
         "",
         "## Quick triage",
         "",
         (
-            "- **Installer will not start:** No current installer is claimed by this guide while release review is open; contact support about a package you already have."
+            "- **Installer will not start:** This reviewed snapshot does not authorize an installer handoff; contact support about a package you already have."
             if review_required
             else "- **Installer will not start:** Start with the recommended download for your platform, then contact support if setup still fails."
         ),
@@ -2558,7 +2615,7 @@ def _generate_help(
     ]
     review_banner = _release_review_banner(release_truth_packet)
     if review_banner:
-        rows[5:5] = [review_banner, ""]
+        rows[7:7] = [review_banner, ""]
     if isinstance(help_page, dict):
         for section in help_page.get("sections") or []:
             if isinstance(section, dict):
@@ -2693,8 +2750,13 @@ def _generate_download(
             "There is no public macOS download today.",
         ),
     }
+    if review_required:
+        platform_expectations = {
+            key: (label, f"There is no public {label} download in this reviewed snapshot.")
+            for key, (label, _) in platform_expectations.items()
+        }
     section_heading = (
-        "Release review"
+        "Reviewed candidate snapshot"
         if review_required
         else "Current public download"
         if _release_is_published(status)
@@ -2709,30 +2771,31 @@ def _generate_download(
         _front_matter("Download", release_source),
         "# Download",
         "",
+        *_review_snapshot_notice_rows(release_truth_packet),
         (
             f"{_english_join(_release_truth_available_platform_labels(release_truth_packet, artifacts))} artifact metadata is listed for review on `chummer.run`; download handoff is withheld."
             if review_required and _release_truth_available_platform_labels(release_truth_packet, artifacts)
-            else "Release review is open; no public download handoff is claimed."
+            else "No public desktop download is listed in this reviewed snapshot."
             if review_required
             else f"{_english_join(_release_truth_available_platform_labels(release_truth_packet, artifacts))} downloads start on `chummer.run`."
             if _release_truth_available_platform_labels(release_truth_packet, artifacts)
             else "Public downloads start on `chummer.run` when a release is posted."
         ),
         "",
-        "Start here when you want the right file first.",
+        "The platform and package details below describe only the reviewed candidates." if review_required else "Start here when you want the right file first.",
         "",
-        "## What should I download first?",
+        "## Reviewed candidate platforms" if review_required else "## What should I download first?",
         "",
     ]
     review_banner = _release_review_banner(release_truth_packet)
     if review_banner:
-        rows[4:4] = [review_banner, ""]
+        rows[6:6] = [review_banner, ""]
     for platform_key in ("windows", "linux", "macos"):
         platform_label, missing_note = platform_expectations[platform_key]
         platform_artifacts = grouped_artifacts.get(platform_key, [])
         if review_required and platform_artifacts:
             rows.append(
-                f"- {platform_label} artifact metadata is listed for review; the download handoff is withheld."
+                f"- {platform_label} artifact metadata is included in this reviewed snapshot; its download handoff is withheld."
             )
         else:
             rows.append(f"- {_platform_start_line(platform_label, platform_artifacts, missing_note)}")
@@ -2740,14 +2803,14 @@ def _generate_download(
     if {"avalonia", "chummer.avalonia"} & heads_present and {"blazor-desktop", "chummer.blazor.desktop"} & heads_present:
         rows.append("- If both Avalonia and Blazor appear for your platform, start with Avalonia. Use Blazor only if a page or support tells you to.")
     rows.append(
-        "- Do not use GitHub as a substitute download source while the official handoff is withheld."
+        "- Do not use GitHub as a substitute for the handoff withheld in this reviewed snapshot."
         if review_required
         else "- You do not need GitHub for the normal download path."
     )
     rows.append("- Advanced users can also [build the Linux desktop client from source](SOURCE_BUILD_LINUX.md).")
     rows.append("- For a personal local Mac build, use [SOURCE_BUILD_MACOS.md](SOURCE_BUILD_MACOS.md).")
 
-    rows.extend(["", f"## {section_heading}", "", f"- Today: {phase}."])
+    rows.extend(["", f"## {section_heading}", "", f"- {'Snapshot state' if review_required else 'Today'}: {phase}."])
     rows.extend(_release_publication_facet_rows(publication_facets))
     if published_line:
         rows.append(f"- {published_line}")
@@ -2761,7 +2824,7 @@ def _generate_download(
     rows.append(
         "- These are the current gold-supported builds for the stated public platform and desktop-head scope."
         if gold_supported
-        else "- Artifact metadata and hashes are preserved for review; no download availability claim is made."
+        else "- Artifact metadata and hashes below belong only to this reviewed snapshot; they do not establish availability of another build."
         if review_required
         else "- No release build is listed in this guide yet."
         if unbound_review
@@ -2775,10 +2838,10 @@ def _generate_download(
     rows.extend(
         [
             "",
-            "## Current build matrix",
+            "## Reviewed snapshot build matrix" if review_required else "## Current build matrix",
             "",
             (
-                "Artifact metadata and official route names remain inspectable below; the routes are withheld until release review clears."
+                "The routes below identify the reviewed files. They are withheld."
                 if review_required
                 else "Use chummer.run for downloads. Use GitHub only when you want source or a public bug thread."
             ),
@@ -2809,11 +2872,13 @@ def _generate_download(
             if posture_line:
                 rows.append(f"- {posture_line}")
             if artifact.get("downloadUrl"):
-                rows.append(
-                    f"- Review route (currently withheld): [Inspect route]({artifact['downloadUrl']})"
-                    if review_required
-                    else f"- Download: [Open download]({artifact['downloadUrl']})"
-                )
+                if review_required:
+                    route = str(artifact["downloadUrl"]).removeprefix("https://chummer.run")
+                    if not re.fullmatch(r"/downloads/install/[A-Za-z0-9._-]+", route):
+                        raise ValueError("Reviewed installer route must be a Chummer install path")
+                    rows.append(f"- Withheld route `{route}`")
+                else:
+                    rows.append(f"- Download: [Open download]({artifact['downloadUrl']})")
             if artifact.get("fileName"):
                 rows.append(f"- File: `{artifact['fileName']}`")
             rows.append(f"- Size: {_format_size_bytes(artifact.get('sizeBytes'))}")
@@ -2825,14 +2890,14 @@ def _generate_download(
                     else f"- Access: {_public_access_label(access_class)}."
                 )
             update_feed = str(artifact.get("updateFeedUrl") or "").strip()
-            if update_feed:
+            if update_feed and not review_required:
                 rows.append(f"- Update feed: `{update_feed}`")
 
-    rows.extend(["", "## Current package format", ""])
+    rows.extend(["", "## Reviewed candidate package format" if review_required else "## Current package format", ""])
     if artifacts:
         installer_artifacts = [item for item in artifacts if str(item.get("kind") or "").strip() == "installer"]
         if review_required:
-            rows.append("- Installer metadata and checksums remain inspectable, but the listed handoff routes are withheld until release review clears.")
+            rows.append("- Installer metadata and checksums describe only these reviewed candidates; their handoff is withheld in this snapshot.")
         elif installer_artifacts:
             if _release_is_published(status):
                 rows.append("- Where an installer exists, start there. Archive packages are fallback or recovery paths, not the normal first pick.")
@@ -2856,7 +2921,9 @@ def _generate_download(
                 )
             )
     else:
-        if _release_is_published(status):
+        if review_required:
+            rows.append("- No package metadata is included in this reviewed snapshot.")
+        elif _release_is_published(status):
             rows.append("- No downloads are posted right now.")
         else:
             rows.append("- No preview downloads are posted right now.")
@@ -2868,7 +2935,9 @@ def _generate_download(
             sha256 = str(artifact.get("sha256") or "").strip() or "missing"
             rows.append(f"- {label}: `{sha256}`")
     else:
-        if _release_is_published(status):
+        if review_required:
+            rows.append("- No checksums are included in this reviewed snapshot. Check official downloads for separately listed previews and matching checksums.")
+        elif _release_is_published(status):
             rows.append("- No checksums are available because no downloads are posted.")
         else:
             rows.append("- No checksums are available because no preview downloads are posted.")

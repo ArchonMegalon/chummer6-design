@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import copy
 import importlib.util
 import json
 import re
@@ -16,8 +17,60 @@ assert SPEC and SPEC.loader
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 
+REVIEW_STATUS = "The release is under review. See the download information for separately listed previews and their limitations."
+SNAPSHOT_NOTICE = "> This guide describes a reviewed snapshot. For separately listed previews and their checksums, use [official downloads](https://chummer.run/downloads). Always match the checksum to the exact build."
+
 
 class ReleaseTruthWordingTests(unittest.TestCase):
+    def _review_packet(self, *, artifacts: bool = True) -> dict[str, object]:
+        return {
+            "authority_binding_status": "bound",
+            "release_posture": "review_required",
+            "release_decision_status": "review_required",
+            "release_status_slug": "published",
+            "candidate_metadata_status": "published",
+            "artifact_review_status": "under_review",
+            "public_download_handoff_status": "withheld",
+            "product_preview_approval_status": "not_granted",
+            "available_platforms": ["Windows"] if artifacts else [],
+            "missing_platforms": [],
+            "shelf_truth_line": "Windows downloads are posted.",
+            "architecture_scope_line": "Desktop downloads are available for Windows.",
+            "authority": {
+                "releaseVersion": "reviewed-candidate",
+                "artifacts": [{
+                    "artifactId": "reviewed-windows",
+                    "platform": "windows",
+                    "platformLabel": "Windows x64",
+                    "head": "avalonia",
+                    "kind": "installer",
+                    "publicInstallRoute": "/downloads/install/reviewed-windows",
+                    "fileName": "reviewed-candidate.exe",
+                    "sha256": "a" * 64,
+                    "sizeBytes": 42,
+                    "installAccessClass": "open_public",
+                    "updateFeedUrl": "https://chummer.run/updates/reviewed-candidate.json",
+                }] if artifacts else [],
+            },
+        }
+
+    def _generate_bundle(self, out_dir: Path, packet: dict[str, object]) -> None:
+        payload = {
+            "status": "published",
+            "version": "reviewed-candidate",
+            "publishedAt": "2026-08-02T16:05:00Z",
+            "artifacts": [{"platform": "linux", "fileName": "STALE-MANIFEST.exe", "sha256": "b" * 64}],
+        }
+        trust = {"trust_pages": [{"id": "help", "sections": [{
+            "id": "install-update", "body": "STALE install advice", "bullets": ["Install it now."],
+        }]}]}
+        MODULE._generate_download(out_dir, {}, payload, packet, "test authority", {})
+        MODULE._generate_status(out_dir, trust, {}, payload, packet)
+        MODULE._generate_now_pages(out_dir, {}, payload, packet)
+        MODULE._generate_help(out_dir, "", trust, payload, packet)
+        MODULE._generate_from_chummer5a_to_chummer6(out_dir, {}, {}, payload, packet)
+        (out_dir / "README.md").write_text(self._render_root(packet), encoding="utf-8")
+
     def _render_root(self, packet: dict[str, object]) -> str:
         with tempfile.TemporaryDirectory() as temp_dir:
             out_dir = Path(temp_dir)
@@ -66,17 +119,18 @@ class ReleaseTruthWordingTests(unittest.TestCase):
         )
         self.assertIn("Keep [private details](feedback/README.md) out of reports.", readme)
         self.assertNotIn("https://github.com/ArchonMegalon/Chummer6/issues", readme)
-        self.assertNotIn("https://chummer.run/downloads", readme)
+        self.assertEqual(readme.count("https://chummer.run/downloads"), 0)
         self.assertNotIn("Old preview status", readme)
         self.assertNotIn("Detailed release record", readme)
         visible_copy = re.sub(r"\]\([^)]*\)", "]", readme)
         self.assertNotRegex(visible_copy, r"[:;]")
 
-    def test_generate_root_withholds_downloads_until_authority_approves_them(self) -> None:
+    def test_generate_root_distinguishes_bound_review_from_unbound_authority(self) -> None:
         for binding, posture, decision in (
             ("bound", "review_required", "review_required"),
             ("bound", "preview_ready", "review_required"),
             ("bound", "review_required", "preview_ready"),
+            ("bound", "stable_ready", "review_required"),
             ("unbound_review_placeholder", "preview_ready", "preview_ready"),
         ):
             with self.subTest(binding=binding, posture=posture, decision=decision):
@@ -95,9 +149,138 @@ class ReleaseTruthWordingTests(unittest.TestCase):
                     "architecture_scope_line": "Detailed release record",
                 })
                 self._assert_root_entry_contract(
-                    readme, "Public downloads are on hold while release review is open."
+                    readme, REVIEW_STATUS if binding == "bound" else "Public downloads are on hold while release review is open."
                 )
                 self.assertNotIn("downloads are posted", readme)
+
+    def test_review_pages_scope_candidates_and_keep_authority_and_hashes_unchanged(self) -> None:
+        for artifacts in (True, False):
+            for binding in ("bound", "unbound_review_placeholder"):
+                with self.subTest(artifacts=artifacts, binding=binding), tempfile.TemporaryDirectory() as temp_dir:
+                    out_dir = Path(temp_dir)
+                    packet = self._review_packet(artifacts=artifacts)
+                    packet["authority_binding_status"] = binding
+                    original = copy.deepcopy(packet)
+                    self._generate_bundle(out_dir, packet)
+                    self.assertEqual(packet, original)
+                    for name in (
+                        "DOWNLOAD.md", "STATUS.md", "NOW/current-status.md", "HELP.md", "FROM_CHUMMER5A_TO_CHUMMER6.md",
+                    ):
+                        body = (out_dir / name).read_text(encoding="utf-8")
+                        self.assertEqual(body.splitlines().count(SNAPSHOT_NOTICE), 1, name)
+                        self.assertLess(body.index(SNAPSHOT_NOTICE), body.index("\n## "), name)
+                        self.assertNotRegex(body, r"(?i)\btoday\b", name)
+                        self.assertNotIn("https://chummer.run/downloads/install/", body, name)
+                        self.assertNotIn("updates/reviewed-candidate.json", body, name)
+                        self.assertNotIn("STALE", body, name)
+                        self.assertNotIn("Public downloads are already visible", body, name)
+                    for name in ("DOWNLOAD.md", "STATUS.md", "NOW/current-status.md"):
+                        body = (out_dir / name).read_text(encoding="utf-8")
+                        for line in (
+                            "- Candidate metadata: Published.",
+                            "- Artifact review: Under review.",
+                            "- Public download handoff: Withheld.",
+                            "- Product preview approval: Not granted.",
+                        ):
+                            self.assertEqual(body.splitlines().count(line), 1, name)
+                    download = (out_dir / "DOWNLOAD.md").read_text(encoding="utf-8")
+                    self.assertEqual(download.count(f"`{'a' * 64}`"), int(artifacts and binding == "bound"))
+                    self.assertNotIn("b" * 64, download)
+                    MODULE._assert_public_bundle_language(out_dir, packet)
+
+    def test_approved_states_keep_existing_handoffs_without_snapshot_notice(self) -> None:
+        for decision in ("preview_ready", "stable_ready"):
+            with self.subTest(decision=decision), tempfile.TemporaryDirectory() as temp_dir:
+                out_dir = Path(temp_dir)
+                packet = self._review_packet()
+                packet.update({
+                    "release_posture": decision, "release_decision_status": decision,
+                    "artifact_review_status": "passed", "public_download_handoff_status": "enabled",
+                    "product_preview_approval_status": "granted",
+                })
+                self._generate_bundle(out_dir, packet)
+                for path in out_dir.rglob("*.md"):
+                    self.assertNotIn(SNAPSHOT_NOTICE, path.read_text(encoding="utf-8"))
+                download = (out_dir / "DOWNLOAD.md").read_text(encoding="utf-8")
+                self.assertIn("[Open download](https://chummer.run/downloads/install/reviewed-windows)", download)
+                self.assertIn("Public download handoff: Enabled.", download)
+                self.assertIn("https://chummer.run/updates/reviewed-candidate.json", download)
+                MODULE._assert_public_bundle_language(out_dir, packet)
+
+    def test_review_decision_overrides_stable_posture_without_changing_authority(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            out_dir = Path(temp_dir)
+            packet = self._review_packet()
+            packet["release_posture"] = "stable_ready"
+            original = copy.deepcopy(packet)
+            self._generate_bundle(out_dir, packet)
+            self.assertEqual(packet, original)
+            self.assertFalse(MODULE._release_posture_is_gold_supported(packet))
+            self.assertNotIn("gold-supported", (out_dir / "DOWNLOAD.md").read_text(encoding="utf-8"))
+            MODULE._assert_public_bundle_language(out_dir, packet)
+
+    def test_published_handoff_facets_do_not_promote_a_review_required_snapshot(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            out_dir = Path(temp_dir)
+            packet = self._review_packet()
+            packet.update({
+                "artifact_review_status": "passed", "public_download_handoff_status": "enabled",
+                "product_preview_approval_status": "granted",
+            })
+            original = copy.deepcopy(packet)
+            self._generate_bundle(out_dir, packet)
+            self.assertEqual(packet, original)
+            self._assert_root_entry_contract((out_dir / "README.md").read_text(encoding="utf-8"), REVIEW_STATUS)
+            for name in ("DOWNLOAD.md", "STATUS.md", "NOW/current-status.md"):
+                body = (out_dir / name).read_text(encoding="utf-8")
+                self.assertIn("Artifact review: Passed.", body)
+                self.assertIn("Public download handoff: Enabled.", body)
+                self.assertIn("Product preview approval: Granted.", body)
+                self.assertNotIn("https://chummer.run/downloads/install/", body)
+                self.assertNotIn("downloads are posted.", body)
+            MODULE._assert_public_bundle_language(out_dir, packet)
+
+    def test_review_language_rejects_missing_late_or_repeated_notices_and_status(self) -> None:
+        for name in ("DOWNLOAD.md", "STATUS.md", "NOW/current-status.md", "HELP.md", "FROM_CHUMMER5A_TO_CHUMMER6.md", "README.md"):
+            expected = REVIEW_STATUS if name == "README.md" else SNAPSHOT_NOTICE
+            alterations = ("missing", "repeated", "repeated_inline") if name == "README.md" else ("missing", "late", "repeated", "repeated_inline")
+            for alteration in alterations:
+                with self.subTest(name=name, alteration=alteration), tempfile.TemporaryDirectory() as temp_dir:
+                    out_dir = Path(temp_dir)
+                    packet = self._review_packet()
+                    self._generate_bundle(out_dir, packet)
+                    path = out_dir / name
+                    body = path.read_text(encoding="utf-8")
+                    if alteration in {"missing", "late"}:
+                        body = body.replace(expected + "\n", "")
+                    if alteration in {"repeated", "late"}:
+                        body += "\n" + expected + "\n"
+                    if alteration == "repeated_inline":
+                        body += "\n- " + expected + "\n"
+                    path.write_text(body, encoding="utf-8")
+                    with self.assertRaisesRegex(SystemExit, "public_bundle_language_failed"):
+                        MODULE._assert_public_bundle_language(out_dir, packet)
+
+    def test_review_language_rejects_stale_claims_and_direct_handoffs(self) -> None:
+        for claim in (
+            "No public downloads are posted right now.",
+            "Public downloads are on hold while release review is open.",
+            "There is no public Linux download today.",
+            "Windows downloads are posted.",
+            "Access: Public download.",
+            "Download: [Open download](https://chummer.run/downloads/install/candidate)",
+            "[Installer](https://chummer.run/downloads/install/candidate)",
+            "[File](/downloads/g/candidate/files/setup.exe)",
+            "[Installer](https://example.test/setup.exe)",
+        ):
+            with self.subTest(claim=claim), tempfile.TemporaryDirectory() as temp_dir:
+                out_dir = Path(temp_dir)
+                packet = self._review_packet()
+                self._generate_bundle(out_dir, packet)
+                with (out_dir / "DOWNLOAD.md").open("a", encoding="utf-8") as handle:
+                    handle.write("\n" + claim + "\n")
+                with self.assertRaisesRegex(SystemExit, "public_bundle_language_failed"):
+                    MODULE._assert_public_bundle_language(out_dir, packet)
 
     def test_generate_root_rejects_bound_packet_without_known_release_decision(self) -> None:
         for decision in ("", "unknown"):
@@ -382,11 +565,11 @@ class ReleaseTruthWordingTests(unittest.TestCase):
 
             download = (out_dir / "DOWNLOAD.md").read_text(encoding="utf-8")
 
-        self.assertIn("## Release review", download)
+        self.assertIn("## Reviewed candidate snapshot", download)
         self.assertIn("Windows artifact metadata is listed for review", download)
         self.assertIn("Access: Listed for review; download handoff withheld.", download)
-        self.assertIn("Review route (currently withheld)", download)
-        self.assertIn(
+        self.assertIn("Withheld route `/downloads/install/avalonia-win-x64-installer`", download)
+        self.assertNotIn(
             "https://chummer.run/downloads/install/avalonia-win-x64-installer",
             download,
         )
@@ -394,11 +577,11 @@ class ReleaseTruthWordingTests(unittest.TestCase):
         self.assertNotIn("Download: [Open download]", download)
         self.assertNotIn("Where an installer exists, start there.", download)
 
-    def test_review_language_allows_an_explicit_no_downloads_statement(self) -> None:
+    def test_review_language_preserves_unbound_readme_state(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             out_dir = Path(temp_dir)
-            (out_dir / "DOWNLOAD.md").write_text(
-                "# Download\n\nNo public downloads are posted right now.\n",
+            (out_dir / "README.md").write_text(
+                "# Chummer6\n\nPublic downloads are on hold while release review is open.\n",
                 encoding="utf-8",
             )
 
