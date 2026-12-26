@@ -1597,6 +1597,26 @@ def _resolved_shelf_truth_line(
     )
 
 
+def _readme_release_status_line(
+    release_truth_packet: dict[str, object],
+    status: object,
+    artifacts: list[dict[str, object]],
+) -> str:
+    """Project one entry-page status through the existing authority review gate."""
+    if _release_review_required(release_truth_packet):
+        return "Public downloads are on hold while release review is open."
+    decision_status = str(
+        release_truth_packet.get("release_decision_status") or release_truth_packet.get("release_posture") or ""
+    ).strip()
+    if decision_status not in {"preview_ready", "stable_ready"}:
+        raise ValueError("README release status requires a known release decision")
+    return _resolved_shelf_truth_line(
+        release_truth_packet,
+        release_truth_packet.get("release_status_slug") or status,
+        artifacts,
+    )
+
+
 def _resolved_architecture_scope_line(
     release_truth_packet: dict[str, object],
     artifacts: list[dict[str, object]],
@@ -1986,94 +2006,21 @@ def _generate_root(
     flagship_parity_registry: dict[str, object],
 ) -> None:
     doc_path = out_dir / "README.md"
-    parts = [item for item in (part_registry.get("parts") or []) if isinstance(item, dict)]
     trust_pages = _trust_pages(trust_payload)
     help_page = trust_pages.get("help", {})
     root_contract = _page_types(page_registry).get("root_story_github_readme") or _page_types(page_registry).get("root_story") or {}
-    overall = progress.get("overall_progress_percent")
-    phase = _release_phase_label(release_truth_packet, progress, "Current product posture")
-    gold_supported = _release_posture_is_gold_supported(release_truth_packet)
-    unbound_review = _release_authority_is_unbound_review(release_truth_packet)
-    review_required = _release_review_required(release_truth_packet)
     post_audit_closed = _load_registry_status(POST_AUDIT_REGISTRY) == "complete"
     active_registry_status = _load_registry_status(ACTIVE_WAVE_REGISTRY)
-    active_wave = _current_recommended_wave()
-    headline = str(landing_manifest.get("headline") or "").strip()
-    subhead = str(landing_manifest.get("subhead") or "").strip()
-    proof_line = str(landing_manifest.get("proof_line") or "").strip()
     artifacts = _release_truth_artifacts(release_payload, release_truth_packet)
-    grouped_artifacts = _group_artifacts_by_platform(artifacts)
-    published = _release_is_published(release_payload.get("status"))
-    shelf_truth = _resolved_shelf_truth_line(
-        release_truth_packet,
-        release_payload.get("status"),
-        artifacts,
+    release_status = _readme_release_status_line(
+        release_truth_packet, release_payload.get("status"), artifacts,
     )
-    primary_jobs = [
-        item
-        for item in (primary_route_registry.get("jobs") or [])
-        if isinstance(item, dict) and isinstance(item.get("primary_route"), dict)
-    ]
-    primary_head = ""
-    fallback_heads: list[str] = []
-    if primary_jobs:
-        primary_head = str(primary_jobs[0].get("primary_route", {}).get("head") or "").strip()
-        for item in primary_jobs:
-            for route in item.get("fallback_routes") or []:
-                if not isinstance(route, dict):
-                    continue
-                head = str(route.get("head") or "").strip()
-                if head and head != "web_supporting_surface" and head not in fallback_heads:
-                    fallback_heads.append(head)
-    parity_families = [
-        item
-        for item in (flagship_parity_registry.get("families") or [])
-        if isinstance(item, dict)
-    ]
-    families_below_gold = [
-        str(item.get("id") or "").strip()
-        for item in parity_families
-        if str(item.get("release_status") or "").strip() != "gold_ready"
-    ]
-    primary_app = _public_desktop_app_name(primary_head or "Chummer.Avalonia")
-    fallback_apps = [_public_desktop_app_name(item) for item in fallback_heads]
-    missing_platforms = _release_truth_missing_platform_labels(release_truth_packet, artifacts)
-    proof_scope_line = str(
-        landing_manifest.get("product_proof_scope_line")
-        or "Proof on the public shelf is scoped to the posted files and flows you can inspect today; it is not a blanket flagship-complete claim."
-    ).strip()
-    claim_boundary_line = str(
-        landing_manifest.get("product_flagship_boundary_line")
-        or "Preview proof, fallback routes, and artifact explainers can show real progress, but flagship wording is reserved for surfaces that independently clear the flagship acceptance bar."
-    ).strip()
-    desktop_pick_line = (
-        "Installer metadata remains inspectable, but no download handoff is offered while release review is open."
-        if review_required
-        else str(release_truth_packet.get("desktop_pick_line") or "").strip()
-    ) or (
-        "For today, start with Avalonia. Treat Blazor Desktop as the alternate only when a support page points you there."
-        if fallback_apps
-        else f"If more than one desktop app is offered, start with the {primary_app}."
-    )
-    quality_gap_line = str(release_truth_packet.get("quality_gap_line") or "").strip() or (
-        "Some rules coverage and release polish are still moving, so treat this as a preview with inspectable proof rather than a flagship-complete replacement."
-        if families_below_gold
-        else "Character math is already solid. The rough edges are mostly installer polish, update polish, and support polish."
-    )
-    short_release_summary = (
-        "Release review is required. Inspect the recorded artifact metadata, but do not rely on a download route until public delivery converges."
-        if review_required
-        else str(release_truth_packet.get("short_release_summary") or "").strip()
-        or "Use the files linked on [Download](DOWNLOAD.md). If your platform is missing or preview-only, wait before switching full time."
-    )
-    architecture_scope_line = _resolved_architecture_scope_line(release_truth_packet, artifacts)
-
     cta_map = {
         "start_here": "- [Start here](START_HERE.md)",
         "current_status": "- [Status](STATUS.md)",
         "what_chummer6_is": "- [What Chummer6 Is](WHAT_CHUMMER6_IS.md)",
         "participate": "- [How can I help](HOW_CAN_I_HELP.md)",
-        "download": "- [Download](DOWNLOAD.md)",
+        "download": "- [Download information](DOWNLOAD.md)",
     }
     ordered_ctas: list[str] = []
     for key in root_contract.get("primary_cta_order") or []:
@@ -2092,14 +2039,13 @@ def _generate_root(
         if line not in ordered_ctas:
             ordered_ctas.append(line)
 
-    review_banner = _release_review_banner(release_truth_packet)
     rows = [
         _front_matter("Chummer6", "products/chummer/PUBLIC_GUIDE_EXPORT_MANIFEST.yaml"),
         "# Chummer6",
         "",
         "Build a Shadowrun runner, see why the numbers changed, and keep game night moving when the campaign gets messy.",
         "",
-        "The honest pitch is simple: Chummer6 is trying to make dense Shadowrun character work readable again without sanding away the parts veteran players care about.",
+        "The honest pitch is simple. Chummer6 is trying to make dense Shadowrun character work readable again without sanding away the parts veteran players care about.",
         "",
         "## Product promise",
         "",
@@ -2107,81 +2053,30 @@ def _generate_root(
         "",
         "Its first must-win job is being the most trustworthy way to build, inspect, and advance a Shadowrun character.",
         "",
-        "The goal is simple: build correctly, explain clearly, run reliably, recover calmly, and carry the campaign forward.",
+        "The goal is to build correctly, explain clearly, run reliably, recover calmly, and carry the campaign forward.",
         "",
         "## What is real now",
         "",
+        release_status,
+        "",
+        "- Help, contact, privacy, and terms pages are live.",
         (
-            "- Short answer: yes, on the current gold-supported public shelf."
-            if gold_supported
-            else "- Short answer: release review is required before relying on public availability claims."
-            if review_banner
-            else "- Short answer: yes, as an early preview."
+            "- More campaign-ledger depth and steadier desktop polish are still coming."
+            if post_audit_closed and active_registry_status in {"in_progress", "complete"}
+            else "- Broader desktop support and more product polish are still coming."
         ),
-        f"- {shelf_truth}",
-        f"- {short_release_summary}",
-        f"- {desktop_pick_line}",
-        f"- {quality_gap_line}",
+        "",
     ]
-    if review_banner:
-        rows.insert(7, review_banner)
-        rows.insert(8, "")
-    if phase:
-        rows.append(f"- Today: {phase}.")
-    rows.append(
-        f"- {architecture_scope_line}"
-        if architecture_scope_line
-        else f"- Still missing from the public download page: {_english_join(missing_platforms)}."
-        if missing_platforms
-        else "- Public downloads are visible on every currently supported desktop platform."
-    )
-    if gold_supported:
-        rows.extend(
-            [
-                "- The current promoted shelf is gold-supported for its stated platform and desktop-head scope.",
-                "- Help, contact, privacy, and terms pages are live.",
-                "- Future platforms and additive campaign depth remain separate from the supported release claim.",
-                "",
-            ]
-        )
-    elif review_required:
-        rows.extend(
-            [
-                "- No release shelf is claimed until the immutable Registry authority and public pages converge.",
-                "- Help, contact, privacy, and terms pages are live.",
-                (
-                    "- More campaign-ledger depth and steadier desktop polish are still coming."
-                    if post_audit_closed and active_registry_status in {"in_progress", "complete"}
-                    else "- Broader desktop support and more product polish are still coming."
-                ),
-                "",
-            ]
-        )
-    else:
-        rows.extend(
-            [
-                "- The current shelf should be read as a real preview, not a finished no-step-back release.",
-                "- Help, contact, privacy, and terms pages are live.",
-                (
-                    "- More campaign-ledger depth and steadier desktop polish are still coming."
-                    if post_audit_closed and active_registry_status in {"in_progress", "complete"}
-                    else "- Broader desktop support and more product polish are still coming."
-                ),
-                "",
-            ]
-        )
     rows.extend(
         [
             "## Start here",
             "",
             "Start here if you just want the answer.",
             "",
-            "- [Download builds](DOWNLOAD.md)",
-            "- [Download](DOWNLOAD.md)",
+            "- [Download information](DOWNLOAD.md)",
             "- [Status](STATUS.md)",
             "- [Current status](NOW/current-status.md)",
             "- [What Chummer6 Is](WHAT_CHUMMER6_IS.md)",
-            "- [Moving from Chummer5a](FROM_CHUMMER5A_TO_CHUMMER6.md)",
             "- [From Chummer5a to Chummer6](FROM_CHUMMER5A_TO_CHUMMER6.md)",
         ]
     )
@@ -2194,7 +2089,7 @@ def _generate_root(
                 "- [Start here](START_HERE.md)",
                 "- [Status](STATUS.md)",
                 "- [What Chummer6 Is](WHAT_CHUMMER6_IS.md)",
-                "- [Download](DOWNLOAD.md)",
+                "- [Download information](DOWNLOAD.md)",
                 "- [From Chummer5a to Chummer6](FROM_CHUMMER5A_TO_CHUMMER6.md)",
             }
         ]
@@ -2207,7 +2102,7 @@ def _generate_root(
             "Use the public participation path when you want to report a problem, flag confusing guide copy, or suggest a future improvement.",
             "",
             "- [Open the public participation page](https://chummer.run/participate)",
-            "- [File a public issue](https://github.com/ArchonMegalon/Chummer6/issues)",
+            "- [Report a desktop bug](https://github.com/ArchonMegalon/chummer6-ui/issues) in the public issue tracker. Keep [private details](feedback/README.md) out of reports.",
             "- Guided contribution is optional and still goes through review before anything lands.",
             "",
         ]
@@ -2227,8 +2122,8 @@ def _generate_root(
             "",
             "## Product parts",
             "",
-            "- [Parts index](PARTS/README.md): an inside view of how the app is put together.",
-            "- [Campaign tools](HORIZONS/README.md): table and campaign lanes with their current availability stated individually.",
+            "- [Parts index](PARTS/README.md) for an inside view of how the app is put together.",
+            "- [Campaign tools](HORIZONS/README.md) for table and campaign lanes with their current availability stated individually.",
         ]
     )
 
