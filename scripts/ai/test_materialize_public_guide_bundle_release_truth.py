@@ -3,9 +3,11 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 SCRIPT_PATH = Path(__file__).resolve().parent / "materialize_public_guide_bundle.py"
@@ -16,6 +18,136 @@ SPEC.loader.exec_module(MODULE)
 
 
 class ReleaseTruthWordingTests(unittest.TestCase):
+    def _render_root(self, packet: dict[str, object]) -> str:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            out_dir = Path(temp_dir)
+            with patch.object(MODULE, "_load_registry_status", return_value="complete"), patch.object(
+                MODULE, "_image_rows", return_value=[]
+            ):
+                MODULE._generate_root(
+                    out_dir,
+                    manifest={},
+                    page_registry={
+                        "page_types": {
+                            "root_story_github_readme": {
+                                "primary_cta_order": ["download", "participate", "download"],
+                            },
+                        },
+                    },
+                    part_registry={"parts": []},
+                    landing_manifest={},
+                    trust_payload={},
+                    progress={"phase_label": "Old preview status"},
+                    release_payload={
+                        "status": "published",
+                        "artifacts": [{"platform": "windows"}, {"platform": "linux"}],
+                    },
+                    release_truth_packet=packet,
+                    primary_route_registry={"jobs": []},
+                    flagship_parity_registry={"families": []},
+                )
+            return (out_dir / "README.md").read_text(encoding="utf-8")
+
+    def _assert_root_entry_contract(self, readme: str, expected_status: str) -> None:
+        current_section = readme.split("## What is real now\n\n", 1)[1].split("## Start here", 1)[0]
+        self.assertEqual(
+            current_section,
+            f"{expected_status}\n\n"
+            "- Help, contact, privacy, and terms pages are live.\n"
+            "- More campaign-ledger depth and steadier desktop polish are still coming.\n\n",
+        )
+        self.assertEqual(readme.count(expected_status), 1)
+        self.assertEqual(readme.count("](DOWNLOAD.md)"), 1)
+        self.assertIn("[Download information](DOWNLOAD.md)", readme)
+        self.assertEqual(readme.count("](FROM_CHUMMER5A_TO_CHUMMER6.md)"), 1)
+        self.assertIn("[From Chummer5a to Chummer6](FROM_CHUMMER5A_TO_CHUMMER6.md)", readme)
+        self.assertIn(
+            "[Report a desktop bug](https://github.com/ArchonMegalon/chummer6-ui/issues)", readme
+        )
+        self.assertIn("Keep [private details](feedback/README.md) out of reports.", readme)
+        self.assertNotIn("https://github.com/ArchonMegalon/Chummer6/issues", readme)
+        self.assertNotIn("https://chummer.run/downloads", readme)
+        self.assertNotIn("Old preview status", readme)
+        self.assertNotIn("Detailed release record", readme)
+        visible_copy = re.sub(r"\]\([^)]*\)", "]", readme)
+        self.assertNotRegex(visible_copy, r"[:;]")
+
+    def test_generate_root_withholds_downloads_until_authority_approves_them(self) -> None:
+        for binding, posture, decision in (
+            ("bound", "review_required", "review_required"),
+            ("bound", "preview_ready", "review_required"),
+            ("bound", "review_required", "preview_ready"),
+            ("unbound_review_placeholder", "preview_ready", "preview_ready"),
+        ):
+            with self.subTest(binding=binding, posture=posture, decision=decision):
+                readme = self._render_root({
+                    "authority_binding_status": binding,
+                    "authority": {"artifacts": [{"platform": "macos"}]},
+                    "release_posture": posture,
+                    "release_decision_status": decision,
+                    "release_status_slug": "published",
+                    "readme_status_line": "macOS downloads are posted.",
+                    "shelf_truth_line": "macOS downloads are posted.",
+                    "review_required_banner": "Detailed release record",
+                    "short_release_summary": "Detailed release record",
+                    "desktop_pick_line": "Detailed release record",
+                    "quality_gap_line": "Detailed release record",
+                    "architecture_scope_line": "Detailed release record",
+                })
+                self._assert_root_entry_contract(
+                    readme, "Public downloads are on hold while release review is open."
+                )
+                self.assertNotIn("downloads are posted", readme)
+
+    def test_generate_root_rejects_bound_packet_without_known_release_decision(self) -> None:
+        for decision in ("", "unknown"):
+            with self.subTest(decision=decision), self.assertRaisesRegex(
+                ValueError, "README release status requires a known release decision"
+            ):
+                self._render_root({
+                    "authority_binding_status": "bound",
+                    "authority": {"artifacts": [{"platform": "macos"}]},
+                    "release_decision_status": decision,
+                    "shelf_truth_line": "macOS downloads are posted.",
+                })
+
+    def test_generate_root_projects_one_current_status_from_approved_authority(self) -> None:
+        for posture, status, artifacts, shelf_line, expected in (
+            (
+                "stable_ready", "published", [{"platform": "macos"}],
+                "macOS downloads are posted.", "macOS downloads are posted.",
+            ),
+            (
+                "preview_ready", "unpublished", [{"platform": "macos"}], "",
+                "Preview downloads are visible for macOS, but the main release is not published yet.",
+            ),
+            (
+                "preview_ready", "published", [], "",
+                "The release is published, but no downloadable files are posted right now.",
+            ),
+            (
+                "preview_ready", "unpublished", [], "No public downloads are posted right now.",
+                "No public downloads are posted right now.",
+            ),
+        ):
+            with self.subTest(posture=posture, status=status, artifacts=artifacts):
+                readme = self._render_root({
+                    "authority_binding_status": "bound",
+                    "authority": {"artifacts": artifacts},
+                    "release_posture": posture,
+                    "release_decision_status": posture,
+                    "release_status_slug": status,
+                    "shelf_truth_line": shelf_line,
+                    "review_required_banner": "Detailed release record",
+                    "short_release_summary": "Detailed release record",
+                    "desktop_pick_line": "Detailed release record",
+                    "quality_gap_line": "Detailed release record",
+                    "architecture_scope_line": "Detailed release record",
+                })
+                self._assert_root_entry_contract(readme, expected)
+                self.assertNotIn("Windows and Linux downloads", readme)
+                self.assertNotIn("Public downloads are on hold", readme)
+
     def test_public_shelf_truth_line_uses_minimal_posted_download_language(self) -> None:
         artifacts = [
             {"platform": "windows", "platformLabel": "Windows x64"},

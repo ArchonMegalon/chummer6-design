@@ -91,10 +91,14 @@ def test_generate_root_uses_campaign_os_positioning_and_unique_migration_link(
 
     assert "# Chummer6" in readme
     assert "Build a Shadowrun runner, see why the numbers changed, and keep game night moving when the campaign gets messy." in readme
-    assert "The honest pitch is simple:" in readme
+    assert "The honest pitch is simple." in readme
     assert (
-        "The goal is simple: build correctly, explain clearly, run reliably, recover calmly, and carry the campaign forward."
+        "The goal is to build correctly, explain clearly, run reliably, recover calmly, and carry the campaign forward."
     ) in readme
+    assert readme.count("](DOWNLOAD.md)") == 1
+    assert "[Download information](DOWNLOAD.md)" in readme
+    assert readme.count("](FROM_CHUMMER5A_TO_CHUMMER6.md)") == 1
+    assert "[From Chummer5a to Chummer6](FROM_CHUMMER5A_TO_CHUMMER6.md)" in readme
 
 
 def test_generate_root_projects_bounded_gold_supported_release_truth(
@@ -148,11 +152,12 @@ def test_generate_root_projects_bounded_gold_supported_release_truth(
 
     readme = (tmp_path / "README.md").read_text(encoding="utf-8")
 
-    assert "Short answer: yes, on the current gold-supported public shelf." in readme
-    assert "Today: Gold-supported release." in readme
-    assert "Future platforms and additive campaign depth remain separate" in readme
-    assert "as an early preview" not in readme
-    assert "real preview, not a finished" not in readme
+    assert readme.count("Windows and Linux downloads are posted.") == 1
+    for field in ("short_release_summary", "desktop_pick_line", "quality_gap_line", "architecture_scope_line"):
+        assert release_truth_packet[field] not in readme
+    assert "Today:" not in readme
+    assert "Short answer:" not in readme
+    assert "gold-supported" not in readme
 
 
 def test_materialize_public_assets_reuses_existing_derivatives_when_encoder_missing(
@@ -227,7 +232,7 @@ def test_materialize_public_assets_skips_missing_derivatives_when_no_fallback_ex
     assert not (out_dir / "assets" / "hero.avif").exists()
 
 
-def test_generate_root_scopes_bound_proof_and_fallback_language(tmp_path: Path, monkeypatch) -> None:
+def test_generate_root_keeps_desktop_and_platform_details_on_download_page(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setattr(guide, "_load_registry_status", lambda _path: "in_progress")
     monkeypatch.setattr(guide, "_current_recommended_wave", lambda: "Next 90-day product advance")
     monkeypatch.setattr(guide, "_image_rows", lambda **_kwargs: [])
@@ -292,10 +297,10 @@ def test_generate_root_scopes_bound_proof_and_fallback_language(tmp_path: Path, 
     readme = (tmp_path / "README.md").read_text(encoding="utf-8")
 
     assert "Windows downloads are posted." in readme
-    assert (
-        "For today, start with Avalonia. Treat Blazor Desktop as the alternate only when a support page points you there."
-    ) in readme
-    assert "Use the files linked on [Download](DOWNLOAD.md). If your platform is missing or preview-only, wait before switching full time." in readme
+    assert "Avalonia" not in readme
+    assert "Blazor" not in readme
+    assert readme.count("](DOWNLOAD.md)") == 1
+    assert "[Download information](DOWNLOAD.md)" in readme
 
 
 def test_generate_download_scopes_public_proof_and_flagship_claims(tmp_path: Path) -> None:
@@ -568,8 +573,11 @@ def test_unbound_review_placeholder_suppresses_stale_manifest_metadata(tmp_path:
     assert "It is worth a serious look" not in rendered
 
 
-def test_missing_public_guide_source_materializes_unbound_review_packet(tmp_path: Path) -> None:
-    packet = guide._load_chummer6_public_release_truth_packet(tmp_path)
+def test_missing_public_guide_source_materializes_unbound_review_packet(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.delenv(guide.CHUMMER6_PUBLIC_GUIDE_SOURCE_ROOT_ENV, raising=False)
+    isolated_design = tmp_path / "design"
+    isolated_design.mkdir()
+    packet = guide._load_chummer6_public_release_truth_packet(isolated_design)
 
     assert packet["authority_binding_status"] == "unbound_review_placeholder"
     assert packet["release_posture"] == "review_required"

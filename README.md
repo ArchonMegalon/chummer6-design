@@ -77,6 +77,14 @@ Mirror republish shortcut:
 python3 scripts/ai/publish_local_mirrors.py
 ```
 
+To check which application owns Play navigation, compare Rule 5 in a consumer with the canonical architecture.
+
+```bash
+python3 scripts/ai/publish_local_mirrors.py --check-ownership --repo chummer6-mobile
+```
+
+The check reads the selected mirror without changing other platform guidance. Omit `--repo` to check all configured mirrors. Publishing the architecture records its source and Rule 5 digests in `.architecture-source.json`. Older mirrors can still be compared directly. Record any approved platform exception and its reason in `ownership_check_exceptions` in the sync manifest. The exception applies only to this focused check.
+
 ## Precedence rule
 
 When documents disagree, precedence is:

@@ -102,7 +102,9 @@ jobs:
         run: |
           set -euo pipefail
           "$RUNNER_TEMP/design-ci-python/bin/python" -m pytest -q \
-            tests/test_materialize_public_guide_bundle.py
+            tests/test_materialize_public_guide_bundle.py \
+            scripts/ai/test_materialize_public_guide_bundle_release_truth.py \
+            tests/test_publish_local_mirrors.py
           CHUMMER6_GUIDE_ASSET_SOURCE="${{ github.workspace }}/.ci/chummer6/assets" \
           CHUMMER6_PUBLIC_GUIDE_SOURCE_ROOT="${{ github.workspace }}/.ci/chummer6" \
             "$RUNNER_TEMP/design-ci-python/bin/python" \

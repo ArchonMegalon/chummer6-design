@@ -369,6 +369,7 @@ python3 "$repo_root/scripts/ai/validate_next90_m129_design_account_community_can
 python3 "$repo_root/scripts/ai/validate_next90_m145_design_explain_every_value_canon.py" >/dev/null
 python3 "$repo_root/scripts/ai/verify_newsroom_design_canon.py" >/dev/null
 python3 -m unittest "$repo_root/scripts/ai/test_materialize_public_guide_bundle_release_truth.py" >/dev/null
+python3 -m pytest -q "$repo_root/tests/test_materialize_public_guide_bundle.py" -k generate_root >/dev/null
 python3 -m unittest "$repo_root/scripts/ai/test_materialize_human_only_release_boundaries.py" >/dev/null
 python3 -m pytest -q \
   "$repo_root/tests/test_materialize_final_gold_graph.py" \
