@@ -454,11 +454,11 @@ def test_bound_review_packet_controls_links_opening_and_review_banner(tmp_path: 
     guide._generate_now_pages(tmp_path, {}, release_payload, packet)
 
     download = (tmp_path / "DOWNLOAD.md").read_text(encoding="utf-8")
-    assert "Windows artifact metadata is listed for review on `chummer.run`; download handoff is withheld." in download
+    assert "Windows artifact metadata is listed for review; download handoff is withheld." in download
     assert "Windows and Linux downloads start" not in download
     assert (
-        "[Inspect route](https://chummer.run/downloads/install/windows-installer)"
-        in download
+        "https://chummer.run/downloads/install/windows-installer"
+        not in download
     )
     assert "Access: Listed for review; download handoff withheld." in download
     assert "Access: Public download." not in download
