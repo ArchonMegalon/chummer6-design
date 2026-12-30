@@ -1,0 +1,25 @@
+{
+  "name": "Chummer6 Android Help",
+  "colors": {
+    "light": { "brand": "#006B62" },
+    "dark": { "brand": "#61DFC6" }
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Android help",
+        "icon": "book",
+        "groups": [
+          {
+            "group": "SR5 · Starter suggestions",
+            "pages": [
+              { "title": "No preview after Send?", "path": "introduction" },
+              { "title": "Account AI setting", "path": "quickstart" },
+              { "title": "Vehicles and drones", "path": "help-center" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
